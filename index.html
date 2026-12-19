@@ -24,6 +24,10 @@
       padding: 0;
     }
 
+    html, body {
+      height: 100%;
+    }
+
     body {
       min-height: 100vh;
       font-family: "Nunito", "Segoe UI", system-ui, -apple-system, sans-serif;
@@ -48,6 +52,7 @@
     .card {
       background: rgba(255, 255, 255, 0.82);
       backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       border: 1px solid rgba(255, 255, 255, 0.9);
       border-radius: var(--radius);
       box-shadow: var(--shadow);
@@ -63,19 +68,6 @@
       height: 6px;
       background: linear-gradient(90deg, var(--peach-dark), var(--lavender-dark));
       opacity: 0.75;
-    }
-
-    h1 {
-      font-size: clamp(1.65rem, 4vw, 2.2rem);
-      line-height: 1.2;
-      margin-bottom: 10px;
-      letter-spacing: -0.02em;
-    }
-
-    .subtitle {
-      color: var(--muted);
-      font-size: 1rem;
-      margin-bottom: 22px;
     }
 
     .progress-wrap {
@@ -134,6 +126,7 @@
 
     .option {
       appearance: none;
+      -webkit-appearance: none;
       border: 2px solid rgba(245, 169, 127, 0.28);
       background: rgba(255, 255, 255, 0.9);
       color: var(--text);
@@ -147,6 +140,7 @@
       display: flex;
       align-items: center;
       gap: 12px;
+      width: 100%;
     }
 
     .option:hover {
@@ -221,7 +215,7 @@
       border-radius: 24px;
       overflow: hidden;
       background: linear-gradient(135deg, var(--peach), var(--lavender));
-      min-height: 220px;
+      min-height: 240px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -248,45 +242,25 @@
       }
     }
 
-    .cat-loader {
-      font-size: 0.95rem;
-      color: #6f5f58;
-      font-weight: 700;
-      padding: 24px;
-      text-align: center;
-    }
-
-    .cat-loader .spinner {
-      width: 28px;
-      height: 28px;
-      margin: 0 auto 10px;
-      border-radius: 50%;
-      border: 3px solid rgba(245, 169, 127, 0.3);
-      border-top-color: var(--peach-dark);
-      animation: spin 0.9s linear infinite;
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-
     .cat-fallback {
       width: 100%;
-      padding: 26px 18px;
+      padding: 22px 16px;
       text-align: center;
       color: #6f5f58;
       font-weight: 700;
+      font-size: 0.95rem;
     }
 
     .cat-fallback svg {
-      width: 130px;
-      height: 130px;
+      width: 150px;
+      height: 150px;
       display: block;
       margin: 0 auto 10px;
     }
 
     .btn {
       appearance: none;
+      -webkit-appearance: none;
       border: none;
       border-radius: 999px;
       padding: 15px 26px;
@@ -332,7 +306,12 @@
       }
 
       .cat-image-wrap {
-        min-height: 180px;
+        min-height: 200px;
+      }
+
+      .cat-fallback svg {
+        width: 120px;
+        height: 120px;
       }
     }
 
@@ -346,8 +325,8 @@
 </head>
 <body>
   <main class="app">
-    <section class="card" id="appCard">
-      <div class="progress-wrap" id="progressWrap" hidden>
+    <section class="card">
+      <div class="progress-wrap" id="progressWrap">
         <div class="progress-info">
           <span id="progressLabel">Вопрос 1 из 7</span>
           <span id="progressPercent">0%</span>
@@ -364,295 +343,296 @@
   </main>
 
   <script>
-    const questions = [
-      {
-        text: "Как ты обычно просыпаешься?",
-        options: [
-          { text: "Медленно, как булочка в духовке", emoji: "🥐", points: { bun: 2, philosopher: 1 } },
-          { text: "Сразу с режимом «тыгыдык»", emoji: "⚡", points: { zoomer: 2, hunter: 1 } },
-          { text: "Сначала полежу и подумаю о жизни", emoji: "🌅", points: { philosopher: 2, bun: 1 } },
-          { text: "Проверяю, не принесли ли еду", emoji: "🍽️", points: { king: 2, bun: 1 } }
-        ]
-      },
-      {
-        text: "Что для тебя идеальный завтрак?",
-        options: [
-          { text: "Что-нибудь тёплое и уютное", emoji: "🥣", points: { bun: 2, philosopher: 1 } },
-          { text: "Схватить на бегу и дальше по делам", emoji: "🏃", points: { zoomer: 2, hunter: 1 } },
-          { text: "Кофе и долгие размышления у окна", emoji: "☕", points: { philosopher: 2 } },
-          { text: "Королевский пир — я же не простой котик", emoji: "👑", points: { king: 2, bun: 1 } }
-        ]
-      },
-      {
-        text: "Закрытая дверь. Твоя реакция?",
-        options: [
-          { text: "Стою и жалобно мяукаю, пока не откроют", emoji: "🚪", points: { bun: 1, king: 2 } },
-          { text: "Начинаю штурм с разбега", emoji: "💥", points: { zoomer: 2, hunter: 1 } },
-          { text: "Ухожу с достоинством: значит, не очень-то и хотелось", emoji: "🚶", points: { philosopher: 2, king: 1 } },
-          { text: "Смотрю в щёлку и охраняю тайну двери", emoji: "👀", points: { hunter: 2, philosopher: 1 } }
-        ]
-      },
-      {
-        text: "Как у тебя проходит ночной тыгыдык?",
-        options: [
-          { text: "Я сплю. Тыгыдык — это не про меня", emoji: "😴", points: { bun: 2, philosopher: 1 } },
-          { text: "Полная скорость, три коридора, один диван", emoji: "🌙", points: { zoomer: 3 } },
-          { text: "Тихо охочусь за тенями и красной точкой", emoji: "🔴", points: { hunter: 3 } },
-          { text: "Проверяю, как спят мои подданные", emoji: "🛏️", points: { king: 2, bun: 1 } }
-        ]
-      },
-      {
-        text: "Что ты думаешь о коробках?",
-        options: [
-          { text: "Коробка — это дом, крепость и трон", emoji: "📦", points: { king: 3 } },
-          { text: "Главное — влезть, даже если я больше коробки", emoji: "😹", points: { zoomer: 2, bun: 1 } },
-          { text: "Интересно, что внутри. Надо проверить", emoji: "🔍", points: { hunter: 2, philosopher: 1 } },
-          { text: "Сяду рядом и буду философствовать", emoji: "🧘", points: { philosopher: 2, bun: 1 } }
-        ]
-      },
-      {
-        text: "Ты нашёл еду, которую не заказывал. Что дальше?",
-        options: [
-          { text: "Беру аккуратно и благодарно", emoji: "🐾", points: { bun: 2, king: 1 } },
-          { text: "Сначала обнюхаю и проведу расследование", emoji: "🕵️", points: { hunter: 2, philosopher: 1 } },
-          { text: "Съем всё быстро, пока не заметили", emoji: "😋", points: { zoomer: 2, bun: 1 } },
-          { text: "Это моё по праву. Я же король", emoji: "👑", points: { king: 2, hunter: 1 } }
-        ]
-      },
-      {
-        text: "Твой любимый способ провести вечер?",
-        options: [
-          { text: "Свернуться клубочком и мурчать", emoji: "🧶", points: { bun: 2, philosopher: 1 } },
-          { text: "Гонять всё, что движется", emoji: "🎯", points: { hunter: 2, zoomer: 1 } },
-          { text: "Смотреть в окно и думать о вечном", emoji: "🪟", points: { philosopher: 2 } },
-          { text: "Лежать на самом лучшем месте и принимать почести", emoji: "🛋️", points: { king: 3 } }
-        ]
-      }
-    ];
+    (function () {
+      "use strict";
 
-    const results = {
-      bun: {
-        emoji: "🥐",
-        title: "Булочка с корицей",
-        desc: "Ты тёплый, мягкий и уютный котик. Рядом с тобой хочется пить какао и завернуться в плед. Ты умеешь создавать ощущение дома, даже если вокруг суета.",
-        superpower: "превращать любой день в уютное воскресенье."
-      },
-      zoomer: {
-        emoji: "⚡",
-        title: "Ночной тыгыдыкер",
-        desc: "В тебе живёт маленькая молния. Ты быстро загораешься, любишь движение и умеешь превращать обычную комнату в весёлую полосу препятствий. Главное — не забывать отдыхать.",
-        superpower: "разгонять скуку одним своим появлением."
-      },
-      philosopher: {
-        emoji: "🌅",
-        title: "Философ у окна",
-        desc: "Ты наблюдательный и глубокий котик. Тебе нравится смотреть, думать и замечать детали, которые другие пропускают. В твоей тишине много мудрости и доброты.",
-        superpower: "видеть смысл там, где другие видят просто окно."
-      },
-      hunter: {
-        emoji: "🎯",
-        title: "Охотник за красной точкой",
-        desc: "Ты внимательный, ловкий и немного загадочный. У тебя отличный инстинкт исследователя: сначала наблюдаешь, а потом действуешь точно и красиво.",
-        superpower: "замечать мелочи и ловить момент."
-      },
-      king: {
-        emoji: "👑",
-        title: "Король картонной коробки",
-        desc: "Ты знаешь себе цену и умеешь занимать лучшее место. При этом ты великодушный: твои подданные — это те, кого ты любишь. Коробки, кресла и пледы — твои владения.",
-        superpower: "превращать любую коробку в королевский трон."
-      }
-    };
-
-    let currentQuestion = 0;
-    let scores = { bun: 0, zoomer: 0, philosopher: 0, hunter: 0, king: 0 };
-
-    const content = document.getElementById("content");
-    const progressWrap = document.getElementById("progressWrap");
-    const progressBar = document.getElementById("progressBar");
-    const progressLabel = document.getElementById("progressLabel");
-    const progressPercent = document.getElementById("progressPercent");
-    const footerNote = document.getElementById("footerNote");
-
-    function updateProgress() {
-      const percent = Math.round((currentQuestion / questions.length) * 100);
-      progressBar.style.width = percent + "%";
-      progressLabel.textContent = `Вопрос ${currentQuestion + 1} из ${questions.length}`;
-      progressPercent.textContent = percent + "%";
-    }
-
-    function renderQuestion() {
-      progressWrap.hidden = false;
-      updateProgress();
-
-      const q = questions[currentQuestion];
-      content.innerHTML = `
-        <div class="screen">
-          <h2 class="question">${q.text}</h2>
-          <div class="options">
-            ${q.options
-              .map(
-                (opt, index) => `
-              <button class="option" data-index="${index}">
-                <span class="emoji">${opt.emoji}</span>
-                <span>${opt.text}</span>
-              </button>
-            `
-              )
-              .join("")}
-          </div>
-        </div>
-      `;
-
-      content.querySelectorAll(".option").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const selected = q.options[Number(btn.dataset.index)];
-          Object.entries(selected.points).forEach(([key, value]) => {
-            scores[key] = (scores[key] || 0) + value;
-          });
-
-          currentQuestion++;
-          if (currentQuestion < questions.length) {
-            renderQuestion();
-          } else {
-            renderResult();
-          }
-        });
-      });
-    }
-
-    function getWinner() {
-      let winner = "bun";
-      let best = -1;
-      Object.entries(scores).forEach(([key, value]) => {
-        if (value > best) {
-          best = value;
-          winner = key;
-        }
-      });
-      return winner;
-    }
-
-    function renderResult() {
-      progressWrap.hidden = true;
-      footerNote.hidden = true;
-
-      const winnerKey = getWinner();
-      const result = results[winnerKey];
-
-      content.innerHTML = `
-        <div class="screen result-card">
-          <span class="result-badge">Твой котик-архетип</span>
-          <span class="result-emoji">${result.emoji}</span>
-          <h2 class="result-title">${result.title}</h2>
-          <p class="result-desc">${result.desc}</p>
-          <div class="superpower">
-            <span>Суперсила</span>
-            ${result.superpower}
-          </div>
-          <div class="cat-image-wrap" id="catImageWrap">
-            <div class="cat-loader">
-              <div class="spinner"></div>
-              Мурчим и ищем котика...
-            </div>
-          </div>
-          <button class="btn" id="restartBtn">Пройти ещё раз</button>
-        </div>
-      `;
-
-      document.getElementById("restartBtn").addEventListener("click", restart);
-      loadCatImage();
-    }
-
-    function fetchWithTimeout(url, options = {}, timeout = 8000) {
-      return Promise.race([
-        fetch(url, options),
-        new Promise((_, reject) =>
-          setTimeout(() => reject(new Error("Таймаут запроса")), timeout)
-        )
-      ]);
-    }
-
-    async function loadCatImage() {
-      const wrap = document.getElementById("catImageWrap");
-      if (!wrap) return;
-
-      const sources = [
-        // 1) TheCatAPI — обычно стабильнее
-        async () => {
-          const res = await fetchWithTimeout("https://api.thecatapi.com/v1/images/search", {}, 8000);
-          if (!res.ok) throw new Error("TheCatAPI: " + res.status);
-          const data = await res.json();
-          if (!Array.isArray(data) || !data[0] || !data[0].url) throw new Error("Нет URL");
-          return data[0].url;
+      var questions = [
+        {
+          text: "Как ты обычно просыпаешься?",
+          options: [
+            { text: "Медленно, как булочка в духовке", emoji: "🥐", points: { bun: 2, philosopher: 1 } },
+            { text: "Сразу с режимом «тыгыдык»", emoji: "⚡", points: { zoomer: 2, hunter: 1 } },
+            { text: "Сначала полежу и подумаю о жизни", emoji: "🌅", points: { philosopher: 2, bun: 1 } },
+            { text: "Проверяю, не принесли ли еду", emoji: "🍽️", points: { king: 2, bun: 1 } }
+          ]
         },
-        // 2) Cataas
-        async () => {
-          const res = await fetchWithTimeout("https://cataas.com/cat?json=true", {}, 8000);
-          if (!res.ok) throw new Error("Cataas: " + res.status);
-          const data = await res.json();
-          const url = data && data.url ? data.url : null;
-          if (!url) throw new Error("Нет URL");
-          return url.startsWith("http") ? url : "https://cataas.com" + url;
+        {
+          text: "Что для тебя идеальный завтрак?",
+          options: [
+            { text: "Что-нибудь тёплое и уютное", emoji: "🥣", points: { bun: 2, philosopher: 1 } },
+            { text: "Схватить на бегу и дальше по делам", emoji: "🏃", points: { zoomer: 2, hunter: 1 } },
+            { text: "Кофе и долгие размышления у окна", emoji: "☕", points: { philosopher: 2 } },
+            { text: "Королевский пир — я же не простой котик", emoji: "👑", points: { king: 2, bun: 1 } }
+          ]
+        },
+        {
+          text: "Закрытая дверь. Твоя реакция?",
+          options: [
+            { text: "Стою и жалобно мяукаю, пока не откроют", emoji: "🚪", points: { bun: 1, king: 2 } },
+            { text: "Начинаю штурм с разбега", emoji: "💥", points: { zoomer: 2, hunter: 1 } },
+            { text: "Ухожу с достоинством: значит, не очень-то и хотелось", emoji: "🚶", points: { philosopher: 2, king: 1 } },
+            { text: "Смотрю в щёлку и охраняю тайну двери", emoji: "👀", points: { hunter: 2, philosopher: 1 } }
+          ]
+        },
+        {
+          text: "Как у тебя проходит ночной тыгыдык?",
+          options: [
+            { text: "Я сплю. Тыгыдык — это не про меня", emoji: "😴", points: { bun: 2, philosopher: 1 } },
+            { text: "Полная скорость, три коридора, один диван", emoji: "🌙", points: { zoomer: 3 } },
+            { text: "Тихо охочусь за тенями и красной точкой", emoji: "🔴", points: { hunter: 3 } },
+            { text: "Проверяю, как спят мои подданные", emoji: "🛏️", points: { king: 2, bun: 1 } }
+          ]
+        },
+        {
+          text: "Что ты думаешь о коробках?",
+          options: [
+            { text: "Коробка — это дом, крепость и трон", emoji: "📦", points: { king: 3 } },
+            { text: "Главное — влезть, даже если я больше коробки", emoji: "😹", points: { zoomer: 2, bun: 1 } },
+            { text: "Интересно, что внутри. Надо проверить", emoji: "🔍", points: { hunter: 2, philosopher: 1 } },
+            { text: "Сяду рядом и буду философствовать", emoji: "🧘", points: { philosopher: 2, bun: 1 } }
+          ]
+        },
+        {
+          text: "Ты нашёл еду, которую не заказывал. Что дальше?",
+          options: [
+            { text: "Беру аккуратно и благодарно", emoji: "🐾", points: { bun: 2, king: 1 } },
+            { text: "Сначала обнюхаю и проведу расследование", emoji: "🕵️", points: { hunter: 2, philosopher: 1 } },
+            { text: "Съем всё быстро, пока не заметили", emoji: "😋", points: { zoomer: 2, bun: 1 } },
+            { text: "Это моё по праву. Я же король", emoji: "👑", points: { king: 2, hunter: 1 } }
+          ]
+        },
+        {
+          text: "Твой любимый способ провести вечер?",
+          options: [
+            { text: "Свернуться клубочком и мурчать", emoji: "🧶", points: { bun: 2, philosopher: 1 } },
+            { text: "Гонять всё, что движется", emoji: "🎯", points: { hunter: 2, zoomer: 1 } },
+            { text: "Смотреть в окно и думать о вечном", emoji: "🪟", points: { philosopher: 2 } },
+            { text: "Лежать на самом лучшем месте и принимать почести", emoji: "🛋️", points: { king: 3 } }
+          ]
         }
       ];
 
-      let imageUrl = null;
-      for (const getUrl of sources) {
-        try {
-          imageUrl = await getUrl();
-          if (imageUrl) break;
-        } catch (e) {
-          console.warn("Источник картинки не ответил:", e.message);
+      var results = {
+        bun: {
+          emoji: "🥐",
+          title: "Булочка с корицей",
+          desc: "Ты тёплый, мягкий и уютный котик. Рядом с тобой хочется пить какао и завернуться в плед. Ты умеешь создавать ощущение дома, даже если вокруг суета.",
+          superpower: "превращать любой день в уютное воскресенье."
+        },
+        zoomer: {
+          emoji: "⚡",
+          title: "Ночной тыгыдыкер",
+          desc: "В тебе живёт маленькая молния. Ты быстро загораешься, любишь движение и умеешь превращать обычную комнату в весёлую полосу препятствий. Главное — не забывать отдыхать.",
+          superpower: "разгонять скуку одним своим появлением."
+        },
+        philosopher: {
+          emoji: "🌅",
+          title: "Философ у окна",
+          desc: "Ты наблюдательный и глубокий котик. Тебе нравится смотреть, думать и замечать детали, которые другие пропускают. В твоей тишине много мудрости и доброты.",
+          superpower: "видеть смысл там, где другие видят просто окно."
+        },
+        hunter: {
+          emoji: "🎯",
+          title: "Охотник за красной точкой",
+          desc: "Ты внимательный, ловкий и немного загадочный. У тебя отличный инстинкт исследователя: сначала наблюдаешь, а потом действуешь точно и красиво.",
+          superpower: "замечать мелочи и ловить момент."
+        },
+        king: {
+          emoji: "👑",
+          title: "Король картонной коробки",
+          desc: "Ты знаешь себе цену и умеешь занимать лучшее место. При этом ты великодушный: твои подданные — это те, кого ты любишь. Коробки, кресла и пледы — твои владения.",
+          superpower: "превращать любую коробку в королевский трон."
+        }
+      };
+
+      var FALLBACK_SVG =
+        '<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+          '<circle cx="100" cy="100" r="92" fill="#ffe8d6"/>' +
+          '<path d="M55 75 L65 30 L95 60 Z" fill="#f5a97f"/>' +
+          '<path d="M145 75 L135 30 L105 60 Z" fill="#f5a97f"/>' +
+          '<circle cx="100" cy="105" r="55" fill="#ffd9c2"/>' +
+          '<circle cx="78" cy="98" r="7" fill="#4a3f3a"/>' +
+          '<circle cx="122" cy="98" r="7" fill="#4a3f3a"/>' +
+          '<path d="M92 118 Q100 126 108 118" stroke="#4a3f3a" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+          '<path d="M100 110 L96 116 L104 116 Z" fill="#f5a97f"/>' +
+          '<path d="M45 108 L70 112 M45 122 L70 118" stroke="#4a3f3a" stroke-width="3" stroke-linecap="round"/>' +
+          '<path d="M155 108 L130 112 M155 122 L130 118" stroke="#4a3f3a" stroke-width="3" stroke-linecap="round"/>' +
+        '</svg>';
+
+      var currentQuestion = 0;
+      var scores = { bun: 0, zoomer: 0, philosopher: 0, hunter: 0, king: 0 };
+
+      var content = document.getElementById("content");
+      var progressWrap = document.getElementById("progressWrap");
+      var progressBar = document.getElementById("progressBar");
+      var progressLabel = document.getElementById("progressLabel");
+      var progressPercent = document.getElementById("progressPercent");
+      var footerNote = document.getElementById("footerNote");
+
+      function updateProgress() {
+        var percent = Math.round((currentQuestion / questions.length) * 100);
+        progressBar.style.width = percent + "%";
+        progressLabel.textContent = "Вопрос " + (currentQuestion + 1) + " из " + questions.length;
+        progressPercent.textContent = percent + "%";
+      }
+
+      function renderQuestion() {
+        progressWrap.style.display = "";
+        updateProgress();
+
+        var q = questions[currentQuestion];
+        var html = '<div class="screen">';
+        html += '<h2 class="question">' + q.text + '</h2>';
+        html += '<div class="options">';
+        for (var i = 0; i < q.options.length; i++) {
+          var opt = q.options[i];
+          html += '<button type="button" class="option" data-index="' + i + '">';
+          html += '<span class="emoji">' + opt.emoji + '</span>';
+          html += '<span>' + opt.text + '</span>';
+          html += '</button>';
+        }
+        html += '</div></div>';
+        content.innerHTML = html;
+
+        var buttons = content.querySelectorAll(".option");
+        for (var b = 0; b < buttons.length; b++) {
+          buttons[b].addEventListener("click", function () {
+            var idx = Number(this.getAttribute("data-index"));
+            var selected = q.options[idx];
+            for (var key in selected.points) {
+              if (Object.prototype.hasOwnProperty.call(selected.points, key)) {
+                scores[key] = (scores[key] || 0) + selected.points[key];
+              }
+            }
+            currentQuestion++;
+            if (currentQuestion < questions.length) {
+              renderQuestion();
+            } else {
+              renderResult();
+            }
+          });
         }
       }
 
-      if (!imageUrl) {
-        showCatFallback(wrap);
-        return;
+      function getWinner() {
+        var winner = "bun";
+        var best = -1;
+        for (var key in scores) {
+          if (Object.prototype.hasOwnProperty.call(scores, key)) {
+            if (scores[key] > best) {
+              best = scores[key];
+              winner = key;
+            }
+          }
+        }
+        return winner;
       }
 
-      const img = new Image();
-      img.alt = "Случайный милый котик";
-      img.loading = "lazy";
-      img.crossOrigin = "anonymous";
-      img.onload = () => {
-        wrap.innerHTML = "";
-        wrap.appendChild(img);
-      };
-      img.onerror = () => {
-        showCatFallback(wrap);
-      };
-      img.src = imageUrl;
-    }
+      function renderResult() {
+        progressWrap.style.display = "none";
+        footerNote.style.display = "none";
 
-    function showCatFallback(wrap) {
-      wrap.innerHTML = `
-        <div class="cat-fallback">
-          <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <circle cx="100" cy="100" r="92" fill="#ffe8d6"/>
-            <path d="M55 75 L65 30 L95 60 Z" fill="#f5a97f"/>
-            <path d="M145 75 L135 30 L105 60 Z" fill="#f5a97f"/>
-            <circle cx="100" cy="105" r="55" fill="#ffd9c2"/>
-            <circle cx="78" cy="98" r="7" fill="#4a3f3a"/>
-            <circle cx="122" cy="98" r="7" fill="#4a3f3a"/>
-            <path d="M92 118 Q100 126 108 118" stroke="#4a3f3a" stroke-width="4" fill="none" stroke-linecap="round"/>
-            <path d="M100 110 L96 116 L104 116 Z" fill="#f5a97f"/>
-            <path d="M45 108 L70 112 M45 122 L70 118" stroke="#4a3f3a" stroke-width="3" stroke-linecap="round"/>
-            <path d="M155 108 L130 112 M155 122 L130 118" stroke="#4a3f3a" stroke-width="3" stroke-linecap="round"/>
-          </svg>
-          Котик спрятался за угол, но он точно милый 🐱
-        </div>
-      `;
-    }
+        var winnerKey = getWinner();
+        var result = results[winnerKey];
 
-    function restart() {
-      currentQuestion = 0;
-      scores = { bun: 0, zoomer: 0, philosopher: 0, hunter: 0, king: 0 };
-      footerNote.hidden = false;
+        var html = '<div class="screen result-card">';
+        html += '<span class="result-badge">Твой котик-архетип</span>';
+        html += '<span class="result-emoji">' + result.emoji + '</span>';
+        html += '<h2 class="result-title">' + result.title + '</h2>';
+        html += '<p class="result-desc">' + result.desc + '</p>';
+        html += '<div class="superpower"><span>Суперсила</span>' + result.superpower + '</div>';
+        html += '<div class="cat-image-wrap" id="catImageWrap">';
+        html += '<div class="cat-fallback" id="catFallback">' + FALLBACK_SVG +
+                'Котик спрятался за угол, но он точно милый 🐱</div>';
+        html += '</div>';
+        html += '<button type="button" class="btn" id="restartBtn">Пройти ещё раз</button>';
+        html += '</div>';
+
+        content.innerHTML = html;
+
+        document.getElementById("restartBtn").addEventListener("click", restart);
+        loadCatImage();
+      }
+
+      function restart() {
+        currentQuestion = 0;
+        scores = { bun: 0, zoomer: 0, philosopher: 0, hunter: 0, king: 0 };
+        footerNote.style.display = "";
+        renderQuestion();
+      }
+
+      function fetchWithTimeout(url, timeout) {
+        return new Promise(function (resolve, reject) {
+          var timer = setTimeout(function () {
+            reject(new Error("Таймаут"));
+          }, timeout || 8000);
+
+          fetch(url, { mode: "cors", cache: "no-store" })
+            .then(function (res) {
+              clearTimeout(timer);
+              resolve(res);
+            })
+            .catch(function (err) {
+              clearTimeout(timer);
+              reject(err);
+            });
+        });
+      }
+
+      function setImage(wrap, src) {
+        var img = new Image();
+        img.alt = "Случайный милый котик";
+        img.referrerPolicy = "no-referrer";
+        img.onload = function () {
+          wrap.innerHTML = "";
+          wrap.appendChild(img);
+        };
+        img.onerror = function () {
+          // Оставляем заглушку — она уже в DOM
+        };
+        img.src = src;
+      }
+
+      function loadCatImage() {
+        var wrap = document.getElementById("catImageWrap");
+        if (!wrap) return;
+
+        // 1) TheCatAPI
+        fetchWithTimeout("https://api.thecatapi.com/v1/images/search", 8000)
+          .then(function (res) {
+            if (!res.ok) throw new Error("TheCatAPI: " + res.status);
+            return res.json();
+          })
+          .then(function (data) {
+            if (Array.isArray(data) && data[0] && data[0].url) {
+              setImage(wrap, data[0].url);
+              return true;
+            }
+            throw new Error("Нет URL от TheCatAPI");
+          })
+          .catch(function () {
+            // 2) Cataas
+            return fetchWithTimeout("https://cataas.com/cat?json=true", 8000)
+              .then(function (res) {
+                if (!res.ok) throw new Error("Cataas: " + res.status);
+                return res.json();
+              })
+              .then(function (data) {
+                if (data && data.url) {
+                  var url = data.url.indexOf("http") === 0
+                    ? data.url
+                    : "https://cataas.com" + data.url;
+                  setImage(wrap, url);
+                }
+              });
+          })
+          .catch(function () {
+            // Заглушка уже показана — ничего не делаем
+          });
+      }
+
       renderQuestion();
-    }
-
-    renderQuestion();
+    })();
   </script>
 </body>
 </html>
