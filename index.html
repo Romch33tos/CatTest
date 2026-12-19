@@ -256,6 +256,35 @@
       text-align: center;
     }
 
+    .cat-loader .spinner {
+      width: 28px;
+      height: 28px;
+      margin: 0 auto 10px;
+      border-radius: 50%;
+      border: 3px solid rgba(245, 169, 127, 0.3);
+      border-top-color: var(--peach-dark);
+      animation: spin 0.9s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .cat-fallback {
+      width: 100%;
+      padding: 26px 18px;
+      text-align: center;
+      color: #6f5f58;
+      font-weight: 700;
+    }
+
+    .cat-fallback svg {
+      width: 130px;
+      height: 130px;
+      display: block;
+      margin: 0 auto 10px;
+    }
+
     .btn {
       appearance: none;
       border: none;
@@ -406,42 +435,36 @@
         emoji: "🥐",
         title: "Булочка с корицей",
         desc: "Ты тёплый, мягкий и уютный котик. Рядом с тобой хочется пить какао и завернуться в плед. Ты умеешь создавать ощущение дома, даже если вокруг суета.",
-        superpower: "Суперсила: превращать любой день в уютное воскресенье."
+        superpower: "превращать любой день в уютное воскресенье."
       },
       zoomer: {
         emoji: "⚡",
         title: "Ночной тыгыдыкер",
         desc: "В тебе живёт маленькая молния. Ты быстро загораешься, любишь движение и умеешь превращать обычную комнату в весёлую полосу препятствий. Главное — не забывать отдыхать.",
-        superpower: "Суперсила: разгонять скуку одним своим появлением."
+        superpower: "разгонять скуку одним своим появлением."
       },
       philosopher: {
         emoji: "🌅",
         title: "Философ у окна",
         desc: "Ты наблюдательный и глубокий котик. Тебе нравится смотреть, думать и замечать детали, которые другие пропускают. В твоей тишине много мудрости и доброты.",
-        superpower: "Суперсила: видеть смысл там, где другие видят просто окно."
+        superpower: "видеть смысл там, где другие видят просто окно."
       },
       hunter: {
         emoji: "🎯",
         title: "Охотник за красной точкой",
         desc: "Ты внимательный, ловкий и немного загадочный. У тебя отличный инстинкт исследователя: сначала наблюдаешь, а потом действуешь точно и красиво.",
-        superpower: "Суперсила: замечать мелочи и ловить момент."
+        superpower: "замечать мелочи и ловить момент."
       },
       king: {
         emoji: "👑",
         title: "Король картонной коробки",
         desc: "Ты знаешь себе цену и умеешь занимать лучшее место. При этом ты великодушный: твои подданные — это те, кого ты любишь. Коробки, кресла и пледы — твои владения.",
-        superpower: "Суперсила: превращать любую коробку в королевский трон."
+        superpower: "превращать любую коробку в королевский трон."
       }
     };
 
     let currentQuestion = 0;
-    let scores = {
-      bun: 0,
-      zoomer: 0,
-      philosopher: 0,
-      hunter: 0,
-      king: 0
-    };
+    let scores = { bun: 0, zoomer: 0, philosopher: 0, hunter: 0, king: 0 };
 
     const content = document.getElementById("content");
     const progressWrap = document.getElementById("progressWrap");
@@ -524,10 +547,13 @@
           <p class="result-desc">${result.desc}</p>
           <div class="superpower">
             <span>Суперсила</span>
-            ${result.superpower.replace("Суперсила: ", "")}
+            ${result.superpower}
           </div>
           <div class="cat-image-wrap" id="catImageWrap">
-            <div class="cat-loader">Мурчим и ищем котика... 🐾</div>
+            <div class="cat-loader">
+              <div class="spinner"></div>
+              Мурчим и ищем котика...
+            </div>
           </div>
           <button class="btn" id="restartBtn">Пройти ещё раз</button>
         </div>
@@ -537,32 +563,86 @@
       loadCatImage();
     }
 
+    function fetchWithTimeout(url, options = {}, timeout = 8000) {
+      return Promise.race([
+        fetch(url, options),
+        new Promise((_, reject) =>
+          setTimeout(() => reject(new Error("Таймаут запроса")), timeout)
+        )
+      ]);
+    }
+
     async function loadCatImage() {
       const wrap = document.getElementById("catImageWrap");
       if (!wrap) return;
 
-      try {
-        const response = await fetch("https://cataas.com/cat?json=true");
-        if (!response.ok) throw new Error("Ошибка загрузки");
-        const data = await response.json();
-        const imageUrl = data.url && data.url.startsWith("http")
-          ? data.url
-          : "https://cataas.com" + data.url;
+      const sources = [
+        // 1) TheCatAPI — обычно стабильнее
+        async () => {
+          const res = await fetchWithTimeout("https://api.thecatapi.com/v1/images/search", {}, 8000);
+          if (!res.ok) throw new Error("TheCatAPI: " + res.status);
+          const data = await res.json();
+          if (!Array.isArray(data) || !data[0] || !data[0].url) throw new Error("Нет URL");
+          return data[0].url;
+        },
+        // 2) Cataas
+        async () => {
+          const res = await fetchWithTimeout("https://cataas.com/cat?json=true", {}, 8000);
+          if (!res.ok) throw new Error("Cataas: " + res.status);
+          const data = await res.json();
+          const url = data && data.url ? data.url : null;
+          if (!url) throw new Error("Нет URL");
+          return url.startsWith("http") ? url : "https://cataas.com" + url;
+        }
+      ];
 
-        const img = new Image();
-        img.alt = "Случайный милый котик";
-        img.loading = "lazy";
-        img.onload = () => {
-          wrap.innerHTML = "";
-          wrap.appendChild(img);
-        };
-        img.onerror = () => {
-          wrap.innerHTML = '<div class="cat-loader">Котик спрятался, но он точно милый 🐱</div>';
-        };
-        img.src = imageUrl;
-      } catch (error) {
-        wrap.innerHTML = '<div class="cat-loader">Котик спрятался, но он точно милый 🐱</div>';
+      let imageUrl = null;
+      for (const getUrl of sources) {
+        try {
+          imageUrl = await getUrl();
+          if (imageUrl) break;
+        } catch (e) {
+          console.warn("Источник картинки не ответил:", e.message);
+        }
       }
+
+      if (!imageUrl) {
+        showCatFallback(wrap);
+        return;
+      }
+
+      const img = new Image();
+      img.alt = "Случайный милый котик";
+      img.loading = "lazy";
+      img.crossOrigin = "anonymous";
+      img.onload = () => {
+        wrap.innerHTML = "";
+        wrap.appendChild(img);
+      };
+      img.onerror = () => {
+        showCatFallback(wrap);
+      };
+      img.src = imageUrl;
+    }
+
+    function showCatFallback(wrap) {
+      wrap.innerHTML = `
+        <div class="cat-fallback">
+          <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <circle cx="100" cy="100" r="92" fill="#ffe8d6"/>
+            <path d="M55 75 L65 30 L95 60 Z" fill="#f5a97f"/>
+            <path d="M145 75 L135 30 L105 60 Z" fill="#f5a97f"/>
+            <circle cx="100" cy="105" r="55" fill="#ffd9c2"/>
+            <circle cx="78" cy="98" r="7" fill="#4a3f3a"/>
+            <circle cx="122" cy="98" r="7" fill="#4a3f3a"/>
+            <path d="M92 118 Q100 126 108 118" stroke="#4a3f3a" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <path d="M100 110 L96 116 L104 116 Z" fill="#f5a97f"/>
+            <path d="M45 108 L70 112 M45 122 L70 118" stroke="#4a3f3a" stroke-width="3" stroke-linecap="round"/>
+            <path d="M155 108 L130 112 M155 122 L130 118" stroke="#4a3f3a" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+          Котик спрятался за угол, но он точно милый 🐱
+        </div>
+      `;
     }
 
     function restart() {
