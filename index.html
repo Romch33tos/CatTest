@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Какой ты котик? — шуточный тест</title>
+  <style>
+    :root {
+      --cream: #fff7ef;
+      --peach: #ffd9c2;
+      --peach-dark: #f5a97f;
+      --lavender: #e6dcff;
+      --lavender-dark: #a78bfa;
+      --text: #4a3f3a;
+      --muted: #8c7b72;
+      --white: #ffffff;
+      --shadow: 0 18px 40px rgba(149, 117, 99, 0.16);
+      --radius: 28px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: "Nunito", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(255, 217, 194, 0.75), transparent 34%),
+        radial-gradient(circle at 88% 12%, rgba(230, 220, 255, 0.8), transparent 32%),
+        radial-gradient(circle at 50% 100%, rgba(255, 232, 214, 0.9), transparent 45%),
+        var(--cream);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      line-height: 1.55;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 680px;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 28px 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 6px;
+      background: linear-gradient(90deg, var(--peach-dark), var(--lavender-dark));
+      opacity: 0.75;
+    }
+
+    h1 {
+      font-size: clamp(1.65rem, 4vw, 2.2rem);
+      line-height: 1.2;
+      margin-bottom: 10px;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 1rem;
+      margin-bottom: 22px;
+    }
+
+    .progress-wrap {
+      margin-bottom: 22px;
+    }
+
+    .progress-info {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    .progress-track {
+      height: 12px;
+      background: rgba(230, 220, 255, 0.65);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--peach-dark), var(--lavender-dark));
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .screen {
+      animation: fadeSlide 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes fadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .question {
+      font-size: clamp(1.2rem, 3.2vw, 1.45rem);
+      font-weight: 800;
+      margin-bottom: 18px;
+    }
+
+    .options {
+      display: grid;
+      gap: 12px;
+    }
+
+    .option {
+      appearance: none;
+      border: 2px solid rgba(245, 169, 127, 0.28);
+      background: rgba(255, 255, 255, 0.9);
+      color: var(--text);
+      border-radius: 20px;
+      padding: 15px 16px;
+      font: inherit;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .option:hover {
+      transform: translateY(-2px);
+      border-color: var(--peach-dark);
+      background: #fffaf6;
+      box-shadow: 0 10px 22px rgba(245, 169, 127, 0.18);
+    }
+
+    .option:active {
+      transform: scale(0.985);
+    }
+
+    .option .emoji {
+      font-size: 1.35rem;
+      flex: 0 0 auto;
+    }
+
+    .result-card {
+      text-align: center;
+    }
+
+    .result-badge {
+      display: inline-block;
+      background: var(--lavender);
+      color: #6d5bb5;
+      font-weight: 800;
+      font-size: 0.82rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 7px 14px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .result-title {
+      font-size: clamp(1.7rem, 4.5vw, 2.35rem);
+      margin-bottom: 6px;
+    }
+
+    .result-emoji {
+      font-size: 2.4rem;
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    .result-desc {
+      color: #5f514b;
+      max-width: 540px;
+      margin: 0 auto 18px;
+    }
+
+    .superpower {
+      background: linear-gradient(135deg, rgba(255, 217, 194, 0.55), rgba(230, 220, 255, 0.55));
+      border-radius: 20px;
+      padding: 14px 16px;
+      margin: 0 auto 20px;
+      max-width: 540px;
+      font-weight: 700;
+    }
+
+    .superpower span {
+      display: block;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .cat-image-wrap {
+      border-radius: 24px;
+      overflow: hidden;
+      background: linear-gradient(135deg, var(--peach), var(--lavender));
+      min-height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+      position: relative;
+    }
+
+    .cat-image-wrap img {
+      width: 100%;
+      max-height: 360px;
+      object-fit: cover;
+      display: block;
+      animation: imagePop 0.55s ease;
+    }
+
+    @keyframes imagePop {
+      from {
+        opacity: 0;
+        transform: scale(1.04);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .cat-loader {
+      font-size: 0.95rem;
+      color: #6f5f58;
+      font-weight: 700;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .btn {
+      appearance: none;
+      border: none;
+      border-radius: 999px;
+      padding: 15px 26px;
+      font: inherit;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+      background: linear-gradient(135deg, var(--peach-dark), var(--lavender-dark));
+      color: white;
+      box-shadow: 0 12px 24px rgba(167, 139, 250, 0.28);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 30px rgba(167, 139, 250, 0.34);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .footer-note {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 12px 10px;
+      }
+
+      .card {
+        padding: 22px 16px;
+        border-radius: 24px;
+      }
+
+      .option {
+        padding: 13px 14px;
+        font-size: 0.95rem;
+      }
+
+      .cat-image-wrap {
+        min-height: 180px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="card" id="appCard">
+      <div class="progress-wrap" id="progressWrap" hidden>
+        <div class="progress-info">
+          <span id="progressLabel">Вопрос 1 из 7</span>
+          <span id="progressPercent">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+      </div>
+
+      <div id="content"></div>
+
+      <p class="footer-note" id="footerNote">Этот тест создан для улыбки и не заменяет визит к кототерапевту 🐾</p>
+    </section>
+  </main>
+
+  <script>
+    const questions = [
+      {
+        text: "Как ты обычно просыпаешься?",
+        options: [
+          { text: "Медленно, как булочка в духовке", emoji: "🥐", points: { bun: 2, philosopher: 1 } },
+          { text: "Сразу с режимом «тыгыдык»", emoji: "⚡", points: { zoomer: 2, hunter: 1 } },
+          { text: "Сначала полежу и подумаю о жизни", emoji: "🌅", points: { philosopher: 2, bun: 1 } },
+          { text: "Проверяю, не принесли ли еду", emoji: "🍽️", points: { king: 2, bun: 1 } }
+        ]
+      },
+      {
+        text: "Что для тебя идеальный завтрак?",
+        options: [
+          { text: "Что-нибудь тёплое и уютное", emoji: "🥣", points: { bun: 2, philosopher: 1 } },
+          { text: "Схватить на бегу и дальше по делам", emoji: "🏃", points: { zoomer: 2, hunter: 1 } },
+          { text: "Кофе и долгие размышления у окна", emoji: "☕", points: { philosopher: 2 } },
+          { text: "Королевский пир — я же не простой котик", emoji: "👑", points: { king: 2, bun: 1 } }
+        ]
+      },
+      {
+        text: "Закрытая дверь. Твоя реакция?",
+        options: [
+          { text: "Стою и жалобно мяукаю, пока не откроют", emoji: "🚪", points: { bun: 1, king: 2 } },
+          { text: "Начинаю штурм с разбега", emoji: "💥", points: { zoomer: 2, hunter: 1 } },
+          { text: "Ухожу с достоинством: значит, не очень-то и хотелось", emoji: "🚶", points: { philosopher: 2, king: 1 } },
+          { text: "Смотрю в щёлку и охраняю тайну двери", emoji: "👀", points: { hunter: 2, philosopher: 1 } }
+        ]
+      },
+      {
+        text: "Как у тебя проходит ночной тыгыдык?",
+        options: [
+          { text: "Я сплю. Тыгыдык — это не про меня", emoji: "😴", points: { bun: 2, philosopher: 1 } },
+          { text: "Полная скорость, три коридора, один диван", emoji: "🌙", points: { zoomer: 3 } },
+          { text: "Тихо охочусь за тенями и красной точкой", emoji: "🔴", points: { hunter: 3 } },
+          { text: "Проверяю, как спят мои подданные", emoji: "🛏️", points: { king: 2, bun: 1 } }
+        ]
+      },
+      {
+        text: "Что ты думаешь о коробках?",
+        options: [
+          { text: "Коробка — это дом, крепость и трон", emoji: "📦", points: { king: 3 } },
+          { text: "Главное — влезть, даже если я больше коробки", emoji: "😹", points: { zoomer: 2, bun: 1 } },
+          { text: "Интересно, что внутри. Надо проверить", emoji: "🔍", points: { hunter: 2, philosopher: 1 } },
+          { text: "Сяду рядом и буду философствовать", emoji: "🧘", points: { philosopher: 2, bun: 1 } }
+        ]
+      },
+      {
+        text: "Ты нашёл еду, которую не заказывал. Что дальше?",
+        options: [
+          { text: "Беру аккуратно и благодарно", emoji: "🐾", points: { bun: 2, king: 1 } },
+          { text: "Сначала обнюхаю и проведу расследование", emoji: "🕵️", points: { hunter: 2, philosopher: 1 } },
+          { text: "Съем всё быстро, пока не заметили", emoji: "😋", points: { zoomer: 2, bun: 1 } },
+          { text: "Это моё по праву. Я же король", emoji: "👑", points: { king: 2, hunter: 1 } }
+        ]
+      },
+      {
+        text: "Твой любимый способ провести вечер?",
+        options: [
+          { text: "Свернуться клубочком и мурчать", emoji: "🧶", points: { bun: 2, philosopher: 1 } },
+          { text: "Гонять всё, что движется", emoji: "🎯", points: { hunter: 2, zoomer: 1 } },
+          { text: "Смотреть в окно и думать о вечном", emoji: "🪟", points: { philosopher: 2 } },
+          { text: "Лежать на самом лучшем месте и принимать почести", emoji: "🛋️", points: { king: 3 } }
+        ]
+      }
+    ];
+
+    const results = {
+      bun: {
+        emoji: "🥐",
+        title: "Булочка с корицей",
+        desc: "Ты тёплый, мягкий и уютный котик. Рядом с тобой хочется пить какао и завернуться в плед. Ты умеешь создавать ощущение дома, даже если вокруг суета.",
+        superpower: "Суперсила: превращать любой день в уютное воскресенье."
+      },
+      zoomer: {
+        emoji: "⚡",
+        title: "Ночной тыгыдыкер",
+        desc: "В тебе живёт маленькая молния. Ты быстро загораешься, любишь движение и умеешь превращать обычную комнату в весёлую полосу препятствий. Главное — не забывать отдыхать.",
+        superpower: "Суперсила: разгонять скуку одним своим появлением."
+      },
+      philosopher: {
+        emoji: "🌅",
+        title: "Философ у окна",
+        desc: "Ты наблюдательный и глубокий котик. Тебе нравится смотреть, думать и замечать детали, которые другие пропускают. В твоей тишине много мудрости и доброты.",
+        superpower: "Суперсила: видеть смысл там, где другие видят просто окно."
+      },
+      hunter: {
+        emoji: "🎯",
+        title: "Охотник за красной точкой",
+        desc: "Ты внимательный, ловкий и немного загадочный. У тебя отличный инстинкт исследователя: сначала наблюдаешь, а потом действуешь точно и красиво.",
+        superpower: "Суперсила: замечать мелочи и ловить момент."
+      },
+      king: {
+        emoji: "👑",
+        title: "Король картонной коробки",
+        desc: "Ты знаешь себе цену и умеешь занимать лучшее место. При этом ты великодушный: твои подданные — это те, кого ты любишь. Коробки, кресла и пледы — твои владения.",
+        superpower: "Суперсила: превращать любую коробку в королевский трон."
+      }
+    };
+
+    let currentQuestion = 0;
+    let scores = {
+      bun: 0,
+      zoomer: 0,
+      philosopher: 0,
+      hunter: 0,
+      king: 0
+    };
+
+    const content = document.getElementById("content");
+    const progressWrap = document.getElementById("progressWrap");
+    const progressBar = document.getElementById("progressBar");
+    const progressLabel = document.getElementById("progressLabel");
+    const progressPercent = document.getElementById("progressPercent");
+    const footerNote = document.getElementById("footerNote");
+
+    function updateProgress() {
+      const percent = Math.round((currentQuestion / questions.length) * 100);
+      progressBar.style.width = percent + "%";
+      progressLabel.textContent = `Вопрос ${currentQuestion + 1} из ${questions.length}`;
+      progressPercent.textContent = percent + "%";
+    }
+
+    function renderQuestion() {
+      progressWrap.hidden = false;
+      updateProgress();
+
+      const q = questions[currentQuestion];
+      content.innerHTML = `
+        <div class="screen">
+          <h2 class="question">${q.text}</h2>
+          <div class="options">
+            ${q.options
+              .map(
+                (opt, index) => `
+              <button class="option" data-index="${index}">
+                <span class="emoji">${opt.emoji}</span>
+                <span>${opt.text}</span>
+              </button>
+            `
+              )
+              .join("")}
+          </div>
+        </div>
+      `;
+
+      content.querySelectorAll(".option").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const selected = q.options[Number(btn.dataset.index)];
+          Object.entries(selected.points).forEach(([key, value]) => {
+            scores[key] = (scores[key] || 0) + value;
+          });
+
+          currentQuestion++;
+          if (currentQuestion < questions.length) {
+            renderQuestion();
+          } else {
+            renderResult();
+          }
+        });
+      });
+    }
+
+    function getWinner() {
+      let winner = "bun";
+      let best = -1;
+      Object.entries(scores).forEach(([key, value]) => {
+        if (value > best) {
+          best = value;
+          winner = key;
+        }
+      });
+      return winner;
+    }
+
+    function renderResult() {
+      progressWrap.hidden = true;
+      footerNote.hidden = true;
+
+      const winnerKey = getWinner();
+      const result = results[winnerKey];
+
+      content.innerHTML = `
+        <div class="screen result-card">
+          <span class="result-badge">Твой котик-архетип</span>
+          <span class="result-emoji">${result.emoji}</span>
+          <h2 class="result-title">${result.title}</h2>
+          <p class="result-desc">${result.desc}</p>
+          <div class="superpower">
+            <span>Суперсила</span>
+            ${result.superpower.replace("Суперсила: ", "")}
+          </div>
+          <div class="cat-image-wrap" id="catImageWrap">
+            <div class="cat-loader">Мурчим и ищем котика... 🐾</div>
+          </div>
+          <button class="btn" id="restartBtn">Пройти ещё раз</button>
+        </div>
+      `;
+
+      document.getElementById("restartBtn").addEventListener("click", restart);
+      loadCatImage();
+    }
+
+    async function loadCatImage() {
+      const wrap = document.getElementById("catImageWrap");
+      if (!wrap) return;
+
+      try {
+        const response = await fetch("https://cataas.com/cat?json=true");
+        if (!response.ok) throw new Error("Ошибка загрузки");
+        const data = await response.json();
+        const imageUrl = data.url && data.url.startsWith("http")
+          ? data.url
+          : "https://cataas.com" + data.url;
+
+        const img = new Image();
+        img.alt = "Случайный милый котик";
+        img.loading = "lazy";
+        img.onload = () => {
+          wrap.innerHTML = "";
+          wrap.appendChild(img);
+        };
+        img.onerror = () => {
+          wrap.innerHTML = '<div class="cat-loader">Котик спрятался, но он точно милый 🐱</div>';
+        };
+        img.src = imageUrl;
+      } catch (error) {
+        wrap.innerHTML = '<div class="cat-loader">Котик спрятался, но он точно милый 🐱</div>';
+      }
+    }
+
+    function restart() {
+      currentQuestion = 0;
+      scores = { bun: 0, zoomer: 0, philosopher: 0, hunter: 0, king: 0 };
+      footerNote.hidden = false;
+      renderQuestion();
+    }
+
+    renderQuestion();
+  </script>
+</body>
+</html>
