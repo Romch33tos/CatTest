@@ -18,15 +18,8 @@
       --radius: 28px;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html, body {
-      height: 100%;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
 
     body {
       min-height: 100vh;
@@ -42,15 +35,36 @@
       justify-content: center;
       padding: 24px 16px;
       line-height: 1.55;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Фон с лапками */
+    .paw-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.5;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'><g fill='%23f5a97f' fill-opacity='0.16'><ellipse cx='30' cy='34' rx='7' ry='9'/><ellipse cx='48' cy='28' rx='6' ry='8'/><ellipse cx='66' cy='34' rx='7' ry='9'/><ellipse cx='48' cy='48' rx='12' ry='10'/><ellipse cx='98' cy='94' rx='7' ry='9'/><ellipse cx='112' cy='88' rx='6' ry='8'/><ellipse cx='84' cy='88' rx='6' ry='8'/><ellipse cx='98' cy='102' rx='12' ry='10'/></g></svg>");
+      background-size: 120px 120px;
+      animation: pawDrift 40s linear infinite;
+    }
+
+    @keyframes pawDrift {
+      from { background-position: 0 0; }
+      to { background-position: 240px 240px; }
     }
 
     .app {
       width: 100%;
       max-width: 680px;
+      position: relative;
+      z-index: 1;
     }
 
     .card {
-      background: rgba(255, 255, 255, 0.82);
+      background: rgba(255, 255, 255, 0.86);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
       border: 1px solid rgba(255, 255, 255, 0.9);
@@ -70,10 +84,35 @@
       opacity: 0.75;
     }
 
-    .progress-wrap {
-      margin-bottom: 22px;
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
     }
 
+    .icon-btn {
+      appearance: none;
+      border: 1px solid rgba(245, 169, 127, 0.35);
+      background: rgba(255, 255, 255, 0.9);
+      color: var(--text);
+      border-radius: 999px;
+      width: 40px;
+      height: 40px;
+      font-size: 1.05rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.18s ease, background 0.18s ease;
+      flex: 0 0 auto;
+    }
+    .icon-btn:hover { transform: translateY(-2px); background: #fffaf6; }
+    .icon-btn:active { transform: scale(0.96); }
+    .icon-btn[hidden] { display: none; }
+
+    .progress-wrap { margin-bottom: 22px; }
     .progress-info {
       display: flex;
       justify-content: space-between;
@@ -82,14 +121,12 @@
       margin-bottom: 8px;
       font-weight: 700;
     }
-
     .progress-track {
       height: 12px;
       background: rgba(230, 220, 255, 0.65);
       border-radius: 999px;
       overflow: hidden;
     }
-
     .progress-bar {
       height: 100%;
       width: 0%;
@@ -98,20 +135,17 @@
       transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .screen {
-      animation: fadeSlide 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-    }
+    .screen { animation: fadeSlide 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
 
     @keyframes fadeSlide {
-      from {
-        opacity: 0;
-        transform: translateY(14px) scale(0.985);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
+      from { opacity: 0; transform: translateY(14px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
+
+    .intro { text-align: center; padding: 12px 0 6px; }
+    .intro-emoji { font-size: 3rem; display: block; margin-bottom: 8px; }
+    .intro-title { font-size: clamp(1.6rem, 4.5vw, 2.2rem); margin-bottom: 10px; }
+    .intro-desc { color: #5f514b; max-width: 520px; margin: 0 auto 22px; }
 
     .question {
       font-size: clamp(1.2rem, 3.2vw, 1.45rem);
@@ -119,10 +153,7 @@
       margin-bottom: 18px;
     }
 
-    .options {
-      display: grid;
-      gap: 12px;
-    }
+    .options { display: grid; gap: 12px; }
 
     .option {
       appearance: none;
@@ -149,19 +180,40 @@
       background: #fffaf6;
       box-shadow: 0 10px 22px rgba(245, 169, 127, 0.18);
     }
+    .option:active { transform: scale(0.985); }
 
-    .option:active {
-      transform: scale(0.985);
+    .option.selected {
+      border-color: var(--lavender-dark);
+      background: #f6f2ff;
+      box-shadow: 0 10px 22px rgba(167, 139, 250, 0.24);
+      transform: translateY(-2px);
     }
 
-    .option .emoji {
-      font-size: 1.35rem;
-      flex: 0 0 auto;
+    .option .emoji { font-size: 1.35rem; flex: 0 0 auto; }
+
+    .nav-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 18px;
+      gap: 10px;
     }
 
-    .result-card {
-      text-align: center;
+    .link-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 8px 4px;
+      transition: color 0.18s ease;
     }
+    .link-btn:hover { color: var(--text); }
+    .link-btn[hidden] { display: none; }
+
+    .result-card { text-align: center; }
 
     .result-badge {
       display: inline-block;
@@ -176,22 +228,9 @@
       margin-bottom: 12px;
     }
 
-    .result-title {
-      font-size: clamp(1.7rem, 4.5vw, 2.35rem);
-      margin-bottom: 6px;
-    }
-
-    .result-emoji {
-      font-size: 2.4rem;
-      display: block;
-      margin-bottom: 8px;
-    }
-
-    .result-desc {
-      color: #5f514b;
-      max-width: 540px;
-      margin: 0 auto 18px;
-    }
+    .result-title { font-size: clamp(1.7rem, 4.5vw, 2.35rem); margin-bottom: 6px; }
+    .result-emoji { font-size: 2.4rem; display: block; margin-bottom: 8px; }
+    .result-desc { color: #5f514b; max-width: 540px; margin: 0 auto 18px; }
 
     .superpower {
       background: linear-gradient(135deg, rgba(255, 217, 194, 0.55), rgba(230, 220, 255, 0.55));
@@ -201,7 +240,6 @@
       max-width: 540px;
       font-weight: 700;
     }
-
     .superpower span {
       display: block;
       font-size: 0.78rem;
@@ -210,6 +248,45 @@
       color: var(--muted);
       margin-bottom: 3px;
     }
+
+    .compat {
+      max-width: 540px;
+      margin: 0 auto 20px;
+      text-align: left;
+    }
+    .compat h3 {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 10px;
+      text-align: center;
+    }
+    .compat-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+    .compat-emoji { width: 22px; text-align: center; flex: 0 0 auto; }
+    .compat-name { width: 130px; flex: 0 0 auto; color: #5f514b; }
+    .compat-track {
+      flex: 1 1 auto;
+      height: 10px;
+      background: rgba(230, 220, 255, 0.55);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .compat-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--peach-dark), var(--lavender-dark));
+      width: 0;
+      transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .compat-pct { width: 44px; text-align: right; flex: 0 0 auto; color: var(--muted); }
 
     .cat-image-wrap {
       border-radius: 24px;
@@ -222,7 +299,6 @@
       margin-bottom: 20px;
       position: relative;
     }
-
     .cat-image-wrap img {
       width: 100%;
       max-height: 360px;
@@ -230,16 +306,9 @@
       display: block;
       animation: imagePop 0.55s ease;
     }
-
     @keyframes imagePop {
-      from {
-        opacity: 0;
-        transform: scale(1.04);
-      }
-      to {
-        opacity: 1;
-        transform: scale(1);
-      }
+      from { opacity: 0; transform: scale(1.04); }
+      to { opacity: 1; transform: scale(1); }
     }
 
     .cat-fallback {
@@ -250,12 +319,13 @@
       font-weight: 700;
       font-size: 0.95rem;
     }
+    .cat-fallback svg { width: 150px; height: 150px; display: block; margin: 0 auto 10px; }
 
-    .cat-fallback svg {
-      width: 150px;
-      height: 150px;
-      display: block;
-      margin: 0 auto 10px;
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
     }
 
     .btn {
@@ -273,15 +343,16 @@
       box-shadow: 0 12px 24px rgba(167, 139, 250, 0.28);
       transition: transform 0.18s ease, box-shadow 0.18s ease;
     }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 16px 30px rgba(167, 139, 250, 0.34); }
+    .btn:active { transform: scale(0.98); }
 
-    .btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 16px 30px rgba(167, 139, 250, 0.34);
+    .btn.secondary {
+      background: rgba(255, 255, 255, 0.9);
+      color: var(--text);
+      border: 2px solid rgba(245, 169, 127, 0.35);
+      box-shadow: none;
     }
-
-    .btn:active {
-      transform: scale(0.98);
-    }
+    .btn.secondary:hover { background: #fffaf6; }
 
     .footer-note {
       text-align: center;
@@ -290,29 +361,25 @@
       margin-top: 16px;
     }
 
+    .confetti-paw {
+      position: fixed;
+      top: -40px;
+      font-size: 22px;
+      pointer-events: none;
+      z-index: 50;
+      animation: pawFall linear forwards;
+    }
+    @keyframes pawFall {
+      to { transform: translateY(110vh) rotate(360deg); opacity: 0.2; }
+    }
+
     @media (max-width: 480px) {
-      body {
-        padding: 12px 10px;
-      }
-
-      .card {
-        padding: 22px 16px;
-        border-radius: 24px;
-      }
-
-      .option {
-        padding: 13px 14px;
-        font-size: 0.95rem;
-      }
-
-      .cat-image-wrap {
-        min-height: 200px;
-      }
-
-      .cat-fallback svg {
-        width: 120px;
-        height: 120px;
-      }
+      body { padding: 12px 10px; }
+      .card { padding: 22px 16px; border-radius: 24px; }
+      .option { padding: 13px 14px; font-size: 0.95rem; }
+      .cat-image-wrap { min-height: 200px; }
+      .cat-fallback svg { width: 120px; height: 120px; }
+      .compat-name { width: 96px; font-size: 0.82rem; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -324,11 +391,18 @@
   </style>
 </head>
 <body>
+  <div class="paw-bg" aria-hidden="true"></div>
+
   <main class="app">
     <section class="card">
-      <div class="progress-wrap" id="progressWrap">
+      <div class="top-bar">
+        <button type="button" class="icon-btn" id="backBtn" aria-label="Назад" hidden>←</button>
+        <button type="button" class="icon-btn" id="soundBtn" aria-label="Звук">🔊</button>
+      </div>
+
+      <div class="progress-wrap" id="progressWrap" hidden>
         <div class="progress-info">
-          <span id="progressLabel">Вопрос 1 из 7</span>
+          <span id="progressLabel">Вопрос 1 из 12</span>
           <span id="progressPercent">0%</span>
         </div>
         <div class="progress-track">
@@ -409,6 +483,52 @@
             { text: "Смотреть в окно и думать о вечном", emoji: "🪟", points: { philosopher: 2 } },
             { text: "Лежать на самом лучшем месте и принимать почести", emoji: "🛋️", points: { king: 3 } }
           ]
+        },
+        // --- 5 новых вопросов ---
+        {
+          text: "Незнакомец пришёл в дом. Что ты делаешь?",
+          options: [
+            { text: "Прячусь под кроватью и наблюдаю", emoji: "🫣", points: { hunter: 2, philosopher: 1 } },
+            { text: "Выхожу с видом хозяина: это ко мне", emoji: "🤝", points: { king: 2, bun: 1 } },
+            { text: "Сразу лезу знакомиться и обнюхивать", emoji: "👃", points: { zoomer: 2, bun: 1 } },
+            { text: "Сажусь в стороне и делаю вид, что не заметил", emoji: "😼", points: { philosopher: 2, king: 1 } }
+          ]
+        },
+        {
+          text: "Как ты относишься к воде?",
+          options: [
+            { text: "Вода — это катастрофа, обхожу стороной", emoji: "🙅", points: { bun: 2, king: 1 } },
+            { text: "Лапкой потрогаю — и хватит", emoji: "💧", points: { philosopher: 2, hunter: 1 } },
+            { text: "Могу устроить заплыв и брызги", emoji: "🏊", points: { zoomer: 2, hunter: 1 } },
+            { text: "Мне приносят воду в лучшей миске", emoji: "🥣", points: { king: 3 } }
+          ]
+        },
+        {
+          text: "Что ты делаешь с упавшим листом/фантиком?",
+          options: [
+            { text: "Это добыча! Ловлю и обезвреживаю", emoji: "🍂", points: { hunter: 2, zoomer: 1 } },
+            { text: "Смотрю, как он летит, и размышляю", emoji: "🍃", points: { philosopher: 2 } },
+            { text: "Игнорирую, у меня важные лежания", emoji: "😴", points: { bun: 2, king: 1 } },
+            { text: "Сяду сверху — теперь это мой трон", emoji: "👑", points: { king: 2, hunter: 1 } }
+          ]
+        },
+        {
+          text: "Как ты выражаешь любовь?",
+          options: [
+            { text: "Мурчу и трусь об ноги", emoji: "🧡", points: { bun: 2, philosopher: 1 } },
+            { text: "Приношу «подарки» и показываю добычу", emoji: "🎁", points: { hunter: 2, zoomer: 1 } },
+            { text: "Сижу рядом, молча и преданно", emoji: "🤍", points: { philosopher: 2, bun: 1 } },
+            { text: "Разрешаю почесать за ушком. Это честь", emoji: "👑", points: { king: 2, bun: 1 } }
+          ]
+        },
+        {
+          text: "Твой девиз по жизни?",
+          options: [
+            { text: "Главное — уют и тепло", emoji: "🛌", points: { bun: 2, philosopher: 1 } },
+            { text: "Быстрее, выше, громче!", emoji: "🚀", points: { zoomer: 3 } },
+            { text: "Всё имеет смысл, если присмотреться", emoji: "🔭", points: { philosopher: 3 } },
+            { text: "Я не просто котик, я — легенда", emoji: "👑", points: { king: 3 } }
+          ]
         }
       ];
 
@@ -417,31 +537,36 @@
           emoji: "🥐",
           title: "Булочка с корицей",
           desc: "Ты тёплый, мягкий и уютный котик. Рядом с тобой хочется пить какао и завернуться в плед. Ты умеешь создавать ощущение дома, даже если вокруг суета.",
-          superpower: "превращать любой день в уютное воскресенье."
+          superpower: "превращать любой день в уютное воскресенье.",
+          apiQuery: "sleeping"
         },
         zoomer: {
           emoji: "⚡",
           title: "Ночной тыгыдыкер",
           desc: "В тебе живёт маленькая молния. Ты быстро загораешься, любишь движение и умеешь превращать обычную комнату в весёлую полосу препятствий. Главное — не забывать отдыхать.",
-          superpower: "разгонять скуку одним своим появлением."
+          superpower: "разгонять скуку одним своим появлением.",
+          apiQuery: "running"
         },
         philosopher: {
           emoji: "🌅",
           title: "Философ у окна",
           desc: "Ты наблюдательный и глубокий котик. Тебе нравится смотреть, думать и замечать детали, которые другие пропускают. В твоей тишине много мудрости и доброты.",
-          superpower: "видеть смысл там, где другие видят просто окно."
+          superpower: "видеть смысл там, где другие видят просто окно.",
+          apiQuery: "window"
         },
         hunter: {
           emoji: "🎯",
           title: "Охотник за красной точкой",
           desc: "Ты внимательный, ловкий и немного загадочный. У тебя отличный инстинкт исследователя: сначала наблюдаешь, а потом действуешь точно и красиво.",
-          superpower: "замечать мелочи и ловить момент."
+          superpower: "замечать мелочи и ловить момент.",
+          apiQuery: "curious"
         },
         king: {
           emoji: "👑",
           title: "Король картонной коробки",
           desc: "Ты знаешь себе цену и умеешь занимать лучшее место. При этом ты великодушный: твои подданные — это те, кого ты любишь. Коробки, кресла и пледы — твои владения.",
-          superpower: "превращать любую коробку в королевский трон."
+          superpower: "превращать любую коробку в королевский трон.",
+          apiQuery: "box"
         }
       };
 
@@ -460,7 +585,10 @@
         '</svg>';
 
       var currentQuestion = 0;
+      var history = []; // массив выбранных индексов
       var scores = { bun: 0, zoomer: 0, philosopher: 0, hunter: 0, king: 0 };
+      var soundOn = true;
+      var audioCtx = null;
 
       var content = document.getElementById("content");
       var progressWrap = document.getElementById("progressWrap");
@@ -468,6 +596,20 @@
       var progressLabel = document.getElementById("progressLabel");
       var progressPercent = document.getElementById("progressPercent");
       var footerNote = document.getElementById("footerNote");
+      var backBtn = document.getElementById("backBtn");
+      var soundBtn = document.getElementById("soundBtn");
+
+      function resetScores() {
+        scores = { bun: 0, zoomer: 0, philosopher: 0, hunter: 0, king: 0 };
+      }
+
+      function applyOption(points, sign) {
+        for (var key in points) {
+          if (Object.prototype.hasOwnProperty.call(points, key)) {
+            scores[key] = (scores[key] || 0) + sign * points[key];
+          }
+        }
+      }
 
       function updateProgress() {
         var percent = Math.round((currentQuestion / questions.length) * 100);
@@ -476,8 +618,59 @@
         progressPercent.textContent = percent + "%";
       }
 
+      /* --- Звук: короткое «мяу» через WebAudio --- */
+      function playMeow() {
+        if (!soundOn) return;
+        try {
+          if (!audioCtx) {
+            var AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return;
+            audioCtx = new AC();
+          }
+          var t = audioCtx.currentTime;
+          var osc = audioCtx.createOscillator();
+          var gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(620, t);
+          osc.frequency.exponentialRampToValueAtTime(880, t + 0.08);
+          osc.frequency.exponentialRampToValueAtTime(520, t + 0.22);
+          gain.gain.setValueAtTime(0.0001, t);
+          gain.gain.exponentialRampToValueAtTime(0.08, t + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.25);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(t);
+          osc.stop(t + 0.26);
+        } catch (e) { /* тихо игнорируем */ }
+      }
+
+      /* --- Стартовый экран --- */
+      function renderIntro() {
+        progressWrap.hidden = true;
+        backBtn.hidden = true;
+        footerNote.style.display = "";
+
+        var html = '<div class="screen intro">';
+        html += '<span class="intro-emoji">🐈</span>';
+        html += '<h1 class="intro-title">Какой ты котик?</h1>';
+        html += '<p class="intro-desc">12 коротких вопросов — и мы расскажем, какой у тебя кошачий архетип, какая у тебя суперсила и насколько ты совместим с другими котиками.</p>';
+        html += '<button type="button" class="btn" id="startBtn">Узнать, какой я котик</button>';
+        html += '</div>';
+        content.innerHTML = html;
+
+        document.getElementById("startBtn").addEventListener("click", function () {
+          playMeow();
+          currentQuestion = 0;
+          history = [];
+          resetScores();
+          renderQuestion();
+        });
+      }
+
       function renderQuestion() {
-        progressWrap.style.display = "";
+        progressWrap.hidden = false;
+        backBtn.hidden = currentQuestion === 0;
+        footerNote.style.display = "";
         updateProgress();
 
         var q = questions[currentQuestion];
@@ -491,91 +684,234 @@
           html += '<span>' + opt.text + '</span>';
           html += '</button>';
         }
-        html += '</div></div>';
+        html += '</div>';
+        html += '<div class="nav-row"><span></span>';
+        html += '<button type="button" class="link-btn" id="backLink"' + (currentQuestion === 0 ? ' hidden' : '') + '>← Назад</button>';
+        html += '</div>';
+        html += '</div>';
         content.innerHTML = html;
 
         var buttons = content.querySelectorAll(".option");
         for (var b = 0; b < buttons.length; b++) {
-          buttons[b].addEventListener("click", function () {
-            var idx = Number(this.getAttribute("data-index"));
-            var selected = q.options[idx];
-            for (var key in selected.points) {
-              if (Object.prototype.hasOwnProperty.call(selected.points, key)) {
-                scores[key] = (scores[key] || 0) + selected.points[key];
-              }
-            }
-            currentQuestion++;
-            if (currentQuestion < questions.length) {
-              renderQuestion();
-            } else {
-              renderResult();
-            }
-          });
+          buttons[b].addEventListener("click", onOptionClick);
         }
+
+        var backLink = document.getElementById("backLink");
+        if (backLink) backLink.addEventListener("click", goBack);
+
+        backBtn.onclick = goBack;
+      }
+
+      function onOptionClick() {
+        if (this.classList.contains("selected")) return;
+        var idx = Number(this.getAttribute("data-index"));
+        var q = questions[currentQuestion];
+
+        // Подсветка выбора
+        var all = content.querySelectorAll(".option");
+        for (var i = 0; i < all.length; i++) all[i].classList.remove("selected");
+        this.classList.add("selected");
+
+        playMeow();
+
+        var self = this;
+        setTimeout(function () {
+          applyOption(q.options[idx].points, +1);
+          history[currentQuestion] = idx;
+          currentQuestion++;
+          if (currentQuestion < questions.length) {
+            renderQuestion();
+          } else {
+            renderResult();
+          }
+        }, 260);
+      }
+
+      function goBack() {
+        if (currentQuestion === 0) return;
+        currentQuestion--;
+        // откатываем баллы за предыдущий ответ
+        var prevIdx = history[currentQuestion];
+        if (typeof prevIdx === "number") {
+          var prevQ = questions[currentQuestion];
+          applyOption(prevQ.options[prevIdx].points, -1);
+          history[currentQuestion] = undefined;
+        }
+        renderQuestion();
       }
 
       function getWinner() {
-        var winner = "bun";
-        var best = -1;
+        var max = -1;
+        var leaders = [];
         for (var key in scores) {
           if (Object.prototype.hasOwnProperty.call(scores, key)) {
-            if (scores[key] > best) {
-              best = scores[key];
-              winner = key;
+            if (scores[key] > max) {
+              max = scores[key];
+              leaders = [key];
+            } else if (scores[key] === max) {
+              leaders.push(key);
             }
           }
         }
-        return winner;
+        if (leaders.length === 1) return { key: leaders[0], tie: false };
+        // честная ничья — случайный из лидеров
+        var pick = leaders[Math.floor(Math.random() * leaders.length)];
+        return { key: pick, tie: true };
+      }
+
+      function calcPercents() {
+        var total = 0;
+        for (var key in scores) {
+          if (Object.prototype.hasOwnProperty.call(scores, key)) total += scores[key];
+        }
+        var out = {};
+        for (var k in scores) {
+          if (Object.prototype.hasOwnProperty.call(scores, k)) {
+            out[k] = total > 0 ? Math.round((scores[k] / total) * 100) : 0;
+          }
+        }
+        return out;
       }
 
       function renderResult() {
-        progressWrap.style.display = "none";
+        progressWrap.hidden = true;
+        backBtn.hidden = true;
         footerNote.style.display = "none";
 
-        var winnerKey = getWinner();
-        var result = results[winnerKey];
+        var win = getWinner();
+        var result = results[win.key];
+        var percents = calcPercents();
 
         var html = '<div class="screen result-card">';
-        html += '<span class="result-badge">Твой котик-архетип</span>';
+        html += '<span class="result-badge">' + (win.tie ? 'Ничья! Твой котик-архетип' : 'Твой котик-архетип') + '</span>';
         html += '<span class="result-emoji">' + result.emoji + '</span>';
         html += '<h2 class="result-title">' + result.title + '</h2>';
         html += '<p class="result-desc">' + result.desc + '</p>';
         html += '<div class="superpower"><span>Суперсила</span>' + result.superpower + '</div>';
+
+        // Шкала совместимости
+        html += '<div class="compat"><h3>Твоя кошачья формула</h3>';
+        var order = ["bun", "zoomer", "philosopher", "hunter", "king"];
+        for (var i = 0; i < order.length; i++) {
+          var k = order[i];
+          var r = results[k];
+          html += '<div class="compat-row">';
+          html += '<span class="compat-emoji">' + r.emoji + '</span>';
+          html += '<span class="compat-name">' + r.title + '</span>';
+          html += '<span class="compat-track"><span class="compat-fill" data-pct="' + percents[k] + '"></span></span>';
+          html += '<span class="compat-pct">' + percents[k] + '%</span>';
+          html += '</div>';
+        }
+        html += '</div>';
+
         html += '<div class="cat-image-wrap" id="catImageWrap">';
         html += '<div class="cat-fallback" id="catFallback">' + FALLBACK_SVG +
                 'Котик спрятался за угол, но он точно милый 🐱</div>';
         html += '</div>';
-        html += '<button type="button" class="btn" id="restartBtn">Пройти ещё раз</button>';
+
+        html += '<div class="btn-row">';
+        html += '<button type="button" class="btn" id="shareBtn">Поделиться результатом</button>';
+        html += '<button type="button" class="btn secondary" id="restartBtn">Пройти ещё раз</button>';
+        html += '</div>';
         html += '</div>';
 
         content.innerHTML = html;
 
-        document.getElementById("restartBtn").addEventListener("click", restart);
-        loadCatImage();
+        // анимация шкал
+        setTimeout(function () {
+          var fills = content.querySelectorAll(".compat-fill");
+          for (var i = 0; i < fills.length; i++) {
+            fills[i].style.width = fills[i].getAttribute("data-pct") + "%";
+          }
+        }, 60);
+
+        document.getElementById("restartBtn").addEventListener("click", function () {
+          currentQuestion = 0;
+          history = [];
+          resetScores();
+          renderQuestion();
+        });
+
+        document.getElementById("shareBtn").addEventListener("click", function () {
+          var text = "Я прошёл тест «Какой ты котик?» и мой архетип — " + result.emoji + " " +
+            result.title + ". Суперсила: " + result.superpower + " А ты какой котик?";
+          shareText(text);
+        });
+
+        loadCatImage(result.apiQuery);
+        launchPawConfetti();
       }
 
-      function restart() {
-        currentQuestion = 0;
-        scores = { bun: 0, zoomer: 0, philosopher: 0, hunter: 0, king: 0 };
-        footerNote.style.display = "";
-        renderQuestion();
+      function shareText(text) {
+        if (navigator.share) {
+          navigator.share({ title: "Какой ты котик?", text: text }).catch(function () {});
+          return;
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            toast("Результат скопирован 🐾");
+          }).catch(function () {
+            fallbackCopy(text);
+          });
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        try {
+          var ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          toast("Результат скопирован 🐾");
+        } catch (e) {
+          toast("Не получилось скопировать :(");
+        }
+      }
+
+      function toast(msg) {
+        var el = document.createElement("div");
+        el.textContent = msg;
+        el.style.cssText = "position:fixed;left:50%;bottom:26px;transform:translateX(-50%);" +
+          "background:rgba(74,63,58,0.9);color:#fff;padding:10px 18px;border-radius:999px;" +
+          "font-weight:700;font-size:0.9rem;z-index:100;pointer-events:none;";
+        document.body.appendChild(el);
+        setTimeout(function () {
+          el.style.transition = "opacity 0.4s";
+          el.style.opacity = "0";
+          setTimeout(function () { el.remove(); }, 420);
+        }, 1800);
+      }
+
+      function launchPawConfetti() {
+        if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        var paws = ["🐾", "🐾", "🐾", "🐈", "🐾"];
+        for (var i = 0; i < 18; i++) {
+          (function (i) {
+            var el = document.createElement("span");
+            el.className = "confetti-paw";
+            el.textContent = paws[i % paws.length];
+            el.style.left = Math.random() * 100 + "vw";
+            el.style.animationDuration = (2.2 + Math.random() * 1.8) + "s";
+            el.style.animationDelay = (Math.random() * 0.6) + "s";
+            el.style.fontSize = (16 + Math.random() * 14) + "px";
+            document.body.appendChild(el);
+            setTimeout(function () { el.remove(); }, 5000);
+          })(i);
+        }
       }
 
       function fetchWithTimeout(url, timeout) {
         return new Promise(function (resolve, reject) {
-          var timer = setTimeout(function () {
-            reject(new Error("Таймаут"));
-          }, timeout || 8000);
-
+          var timer = setTimeout(function () { reject(new Error("Таймаут")); }, timeout || 8000);
           fetch(url, { mode: "cors", cache: "no-store" })
-            .then(function (res) {
-              clearTimeout(timer);
-              resolve(res);
-            })
-            .catch(function (err) {
-              clearTimeout(timer);
-              reject(err);
-            });
+            .then(function (res) { clearTimeout(timer); resolve(res); })
+            .catch(function (err) { clearTimeout(timer); reject(err); });
         });
       }
 
@@ -588,17 +924,20 @@
           wrap.appendChild(img);
         };
         img.onerror = function () {
-          // Оставляем заглушку — она уже в DOM
+          // Оставляем заглушку
         };
         img.src = src;
       }
 
-      function loadCatImage() {
+      function loadCatImage(query) {
         var wrap = document.getElementById("catImageWrap");
         if (!wrap) return;
 
-        // 1) TheCatAPI
-        fetchWithTimeout("https://api.thecatapi.com/v1/images/search", 8000)
+        // 1) TheCatAPI с тегом под архетип
+        var catUrl = "https://api.thecatapi.com/v1/images/search?limit=1&mime_types=jpg,png" +
+          (query ? "&category_ids=" + encodeURIComponent(query) : "");
+
+        fetchWithTimeout(catUrl, 7000)
           .then(function (res) {
             if (!res.ok) throw new Error("TheCatAPI: " + res.status);
             return res.json();
@@ -611,27 +950,28 @@
             throw new Error("Нет URL от TheCatAPI");
           })
           .catch(function () {
-            // 2) Cataas
-            return fetchWithTimeout("https://cataas.com/cat?json=true", 8000)
-              .then(function (res) {
-                if (!res.ok) throw new Error("Cataas: " + res.status);
-                return res.json();
-              })
-              .then(function (data) {
-                if (data && data.url) {
-                  var url = data.url.indexOf("http") === 0
-                    ? data.url
-                    : "https://cataas.com" + data.url;
-                  setImage(wrap, url);
-                }
-              });
-          })
-          .catch(function () {
-            // Заглушка уже показана — ничего не делаем
+            // 2) Cataas — прямой URL без JSON
+            var cataas = "https://cataas.com/cat?width=800&height=500&t=" + Date.now();
+            var probe = new Image();
+            probe.onload = function () { setImage(wrap, cataas); };
+            probe.onerror = function () {
+              // 3) Фоллбэк-заглушка уже в DOM
+            };
+            probe.src = cataas;
           });
       }
 
-      renderQuestion();
+      function setupSoundButton() {
+        soundBtn.addEventListener("click", function () {
+          soundOn = !soundOn;
+          soundBtn.textContent = soundOn ? "🔊" : "🔇";
+          soundBtn.setAttribute("aria-label", soundOn ? "Звук включён" : "Звук выключен");
+          if (soundOn) playMeow();
+        });
+      }
+
+      setupSoundButton();
+      renderIntro();
     })();
   </script>
 </body>
