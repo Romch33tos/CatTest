@@ -586,4 +586,523 @@
           options: [
             { text: "Главное — уют и тепло", emoji: "🛌", points: { bun: 2, philosopher: 1 } },
             { text: "Быстрее, выше, громче!", emoji: "🚀", points: { zoomer: 3 } },
-            { text: "Всё и
+            { text: "Всё имеет смысл, если присмотреться", emoji: "🔭", points: { philosopher: 3 } },
+            { text: "Я не просто котик, я — легенда", emoji: "👑", points: { king: 3 } }
+          ]
+        }
+      ];
+
+      var results = {
+        bun: {
+          emoji: "🥐",
+          title: "Булочка с корицей",
+          desc: "Ты тёплый, мягкий и уютный котик. Рядом с тобой хочется пить какао и завернуться в плед. Ты умеешь создавать ощущение дома, даже если вокруг суета.",
+          superpower: "превращать любой день в уютное воскресенье.",
+          compliment: "С тобой всегда тепло — это редкий и очень ценный талант.",
+          apiQuery: "sleeping"
+        },
+        zoomer: {
+          emoji: "⚡",
+          title: "Ночной тыгыдыкер",
+          desc: "В тебе живёт маленькая молния. Ты быстро загораешься, любишь движение и умеешь превращать обычную комнату в весёлую полосу препятствий. Главное — не забывать отдыхать.",
+          superpower: "разгонять скуку одним своим появлением.",
+          compliment: "С тобой никогда не бывает скучно — и это суперсила.",
+          apiQuery: "running"
+        },
+        philosopher: {
+          emoji: "🌅",
+          title: "Философ у окна",
+          desc: "Ты наблюдательный и глубокий котик. Тебе нравится смотреть, думать и замечать детали, которые другие пропускают. В твоей тишине много мудрости и доброты.",
+          superpower: "видеть смысл там, где другие видят просто окно.",
+          compliment: "Ты замечаешь красоту в простых вещах — это дар.",
+          apiQuery: "window"
+        },
+        hunter: {
+          emoji: "🎯",
+          title: "Охотник за красной точкой",
+          desc: "Ты внимательный, ловкий и немного загадочный. У тебя отличный инстинкт исследователя: сначала наблюдаешь, а потом действуешь точно и красиво.",
+          superpower: "замечать мелочи и ловить момент.",
+          compliment: "Твоя внимательность — как фонарик в темноте: помогает видеть главное.",
+          apiQuery: "curious"
+        },
+        king: {
+          emoji: "👑",
+          title: "Король картонной коробки",
+          desc: "Ты знаешь себе цену и умеешь занимать лучшее место. При этом ты великодушный: твои подданные — это те, кого ты любишь. Коробки, кресла и пледы — твои владения.",
+          superpower: "превращать любую коробку в королевский трон.",
+          compliment: "Ты умеешь быть королём и при этом оставаться добрым — это по-настоящему королевски.",
+          apiQuery: "box"
+        }
+      };
+
+      var FALLBACK_SVG =
+        '<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+          '<circle cx="100" cy="100" r="92" fill="#ffe8d6"/>' +
+          '<path d="M55 75 L65 30 L95 60 Z" fill="#f5a97f"/>' +
+          '<path d="M145 75 L135 30 L105 60 Z" fill="#f5a97f"/>' +
+          '<circle cx="100" cy="105" r="55" fill="#ffd9c2"/>' +
+          '<circle cx="78" cy="98" r="7" fill="#4a3f3a"/>' +
+          '<circle cx="122" cy="98" r="7" fill="#4a3f3a"/>' +
+          '<path d="M92 118 Q100 126 108 118" stroke="#4a3f3a" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+          '<path d="M100 110 L96 116 L104 116 Z" fill="#f5a97f"/>' +
+          '<path d="M45 108 L70 112 M45 122 L70 118" stroke="#4a3f3a" stroke-width="3" stroke-linecap="round"/>' +
+          '<path d="M155 108 L130 112 M155 122 L130 118" stroke="#4a3f3a" stroke-width="3" stroke-linecap="round"/>' +
+        '</svg>';
+
+      var currentQuestion = 0;
+      var history = [];
+      var scores = { bun: 0, zoomer: 0, philosopher: 0, hunter: 0, king: 0 };
+      var soundOn = true;
+      var audioCtx = null;
+
+      var content = document.getElementById("content");
+      var progressWrap = document.getElementById("progressWrap");
+      var progressBar = document.getElementById("progressBar");
+      var progressLabel = document.getElementById("progressLabel");
+      var progressPercent = document.getElementById("progressPercent");
+      var footerNote = document.getElementById("footerNote");
+      var backBtn = document.getElementById("backBtn");
+      var soundBtn = document.getElementById("soundBtn");
+      var floaties = document.getElementById("floaties");
+
+      function resetScores() {
+        scores = { bun: 0, zoomer: 0, philosopher: 0, hunter: 0, king: 0 };
+      }
+
+      function applyOption(points, sign) {
+        for (var key in points) {
+          if (Object.prototype.hasOwnProperty.call(points, key)) {
+            scores[key] = (scores[key] || 0) + sign * points[key];
+          }
+        }
+      }
+
+      function updateProgress() {
+        var percent = Math.round((currentQuestion / questions.length) * 100);
+        progressBar.style.width = percent + "%";
+        progressLabel.textContent = "Вопрос " + (currentQuestion + 1) + " из " + questions.length;
+        progressPercent.textContent = percent + "%";
+      }
+
+      /* --- Звук --- */
+      function ensureCtx() {
+        if (!audioCtx) {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          audioCtx = new AC();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume().catch(function () {});
+        }
+        return audioCtx;
+      }
+
+      function playMeow() {
+        if (!soundOn) return;
+        var ctx = ensureCtx();
+        if (!ctx) return;
+        try {
+          var t = ctx.currentTime;
+          var osc = ctx.createOscillator();
+          var gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(620, t);
+          osc.frequency.exponentialRampToValueAtTime(880, t + 0.08);
+          osc.frequency.exponentialRampToValueAtTime(520, t + 0.22);
+          gain.gain.setValueAtTime(0.0001, t);
+          gain.gain.exponentialRampToValueAtTime(0.07, t + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.25);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.26);
+        } catch (e) { /* ignore */ }
+      }
+
+      function playPurr() {
+        if (!soundOn) return;
+        var ctx = ensureCtx();
+        if (!ctx) return;
+        try {
+          var t = ctx.currentTime;
+          var osc = ctx.createOscillator();
+          var lfo = ctx.createOscillator();
+          var lfoGain = ctx.createGain();
+          var gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(80, t);
+          lfo.type = "sine";
+          lfo.frequency.setValueAtTime(18, t);
+          lfoGain.gain.setValueAtTime(10, t);
+          lfo.connect(lfoGain);
+          lfoGain.connect(osc.frequency);
+          gain.gain.setValueAtTime(0.0001, t);
+          gain.gain.exponentialRampToValueAtTime(0.05, t + 0.15);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t);
+          lfo.start(t);
+          osc.stop(t + 0.95);
+          lfo.stop(t + 0.95);
+        } catch (e) { /* ignore */ }
+      }
+
+      /* --- Плавающие фоновые штуки --- */
+      function setupFloaties() {
+        if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        var symbols = ["🐾", "🧡", "🐾", "🤍", "🐾", "💜"];
+        for (var i = 0; i < 10; i++) {
+          (function (i) {
+            var el = document.createElement("span");
+            el.className = "floaty";
+            el.textContent = symbols[i % symbols.length];
+            el.style.left = (Math.random() * 100) + "vw";
+            el.style.fontSize = (14 + Math.random() * 12) + "px";
+            el.style.animationDuration = (18 + Math.random() * 14) + "s";
+            el.style.animationDelay = (-Math.random() * 20) + "s";
+            floaties.appendChild(el);
+          })(i);
+        }
+      }
+
+      /* --- Стартовый экран --- */
+      function renderIntro() {
+        progressWrap.hidden = true;
+        backBtn.hidden = true;
+        footerNote.style.display = "";
+        footerNote.innerHTML =
+          'Сделано с любовью к котикам <span class="heart">🧡</span> и к тебе 🐾';
+
+        var html = '<div class="screen intro">';
+        html += '<span class="intro-emoji">🐈</span>';
+        html += '<h1 class="intro-title">Какой ты котик?</h1>';
+        html += '<p class="intro-desc">12 коротких вопросов — и мы расскажем, какой у тебя кошачий архетип, какая у тебя суперсила и насколько ты совместим с другими котиками. Это просто милая забава — отвечай так, как чувствуешь.</p>';
+        html += '<button type="button" class="btn" id="startBtn">Узнать, какой я котик</button>';
+        html += '</div>';
+        content.innerHTML = html;
+
+        document.getElementById("startBtn").addEventListener("click", function () {
+          playMeow();
+          currentQuestion = 0;
+          history = [];
+          resetScores();
+          renderQuestion();
+        });
+      }
+
+      function renderQuestion() {
+        progressWrap.hidden = false;
+        backBtn.hidden = currentQuestion === 0;
+        footerNote.style.display = "";
+        footerNote.innerHTML =
+          'Отвечай спокойно и в своё удовольствие <span class="heart">🐾</span>';
+        updateProgress();
+
+        var q = questions[currentQuestion];
+        var prevIdx = history[currentQuestion];
+
+        var html = '<div class="screen">';
+        html += '<h2 class="question">' + q.text + '</h2>';
+        html += '<div class="options">';
+        for (var i = 0; i < q.options.length; i++) {
+          var opt = q.options[i];
+          var selectedClass = (prevIdx === i) ? ' selected' : '';
+          html += '<button type="button" class="option' + selectedClass + '" data-index="' + i + '">';
+          html += '<span class="emoji">' + opt.emoji + '</span>';
+          html += '<span>' + opt.text + '</span>';
+          html += '</button>';
+        }
+        html += '</div>';
+        html += '</div>';
+        content.innerHTML = html;
+
+        var buttons = content.querySelectorAll(".option");
+        for (var b = 0; b < buttons.length; b++) {
+          buttons[b].addEventListener("click", onOptionClick);
+        }
+      }
+
+      function onOptionClick() {
+        if (this.classList.contains("selected")) return;
+        var idx = Number(this.getAttribute("data-index"));
+        var q = questions[currentQuestion];
+
+        var all = content.querySelectorAll(".option");
+        for (var i = 0; i < all.length; i++) all[i].classList.remove("selected");
+        this.classList.add("selected");
+
+        playMeow();
+
+        setTimeout(function () {
+          applyOption(q.options[idx].points, +1);
+          history[currentQuestion] = idx;
+          currentQuestion++;
+          if (currentQuestion < questions.length) {
+            renderQuestion();
+          } else {
+            renderResult();
+          }
+        }, 320);
+      }
+
+      function goBack() {
+        if (currentQuestion === 0) return;
+        currentQuestion--;
+        var prevIdx = history[currentQuestion];
+        if (typeof prevIdx === "number") {
+          var prevQ = questions[currentQuestion];
+          applyOption(prevQ.options[prevIdx].points, -1);
+          delete history[currentQuestion];
+        }
+        renderQuestion();
+      }
+
+      function getWinner() {
+        var max = -1;
+        var leaders = [];
+        for (var key in scores) {
+          if (Object.prototype.hasOwnProperty.call(scores, key)) {
+            if (scores[key] > max) {
+              max = scores[key];
+              leaders = [key];
+            } else if (scores[key] === max) {
+              leaders.push(key);
+            }
+          }
+        }
+        if (leaders.length === 1) return { key: leaders[0], tie: false };
+        var pick = leaders[Math.floor(Math.random() * leaders.length)];
+        return { key: pick, tie: true };
+      }
+
+      function calcPercents() {
+        var total = 0;
+        for (var key in scores) {
+          if (Object.prototype.hasOwnProperty.call(scores, key)) total += scores[key];
+        }
+        var out = {};
+        for (var k in scores) {
+          if (Object.prototype.hasOwnProperty.call(scores, k)) {
+            out[k] = total > 0 ? Math.round((scores[k] / total) * 100) : 0;
+          }
+        }
+        return out;
+      }
+
+      function renderResult() {
+        progressWrap.hidden = true;
+        backBtn.hidden = true;
+        footerNote.style.display = "";
+        footerNote.innerHTML =
+          'Спасибо, что прошёл тест <span class="heart">🧡</span> Ты — классный, в любом котике это видно 🐾';
+
+        var win = getWinner();
+        var result = results[win.key];
+        var percents = calcPercents();
+
+        var html = '<div class="screen result-card">';
+        html += '<span class="result-badge">' + (win.tie ? 'Ничья! Твой котик-архетип' : 'Твой котик-архетип') + '</span>';
+        html += '<span class="result-emoji">' + result.emoji + '</span>';
+        html += '<h2 class="result-title">' + result.title + '</h2>';
+        html += '<p class="result-desc">' + result.desc + '</p>';
+        html += '<div class="superpower"><span>Суперсила</span>' + result.superpower + '</div>';
+        html += '<div class="compliment">' + result.compliment + '</div>';
+
+        html += '<div class="compat"><h3>Твоя кошачья формула</h3>';
+        var order = ["bun", "zoomer", "philosopher", "hunter", "king"];
+        for (var i = 0; i < order.length; i++) {
+          var k = order[i];
+          var r = results[k];
+          html += '<div class="compat-row">';
+          html += '<span class="compat-emoji">' + r.emoji + '</span>';
+          html += '<span class="compat-name">' + r.title + '</span>';
+          html += '<span class="compat-track"><span class="compat-fill" data-pct="' + percents[k] + '"></span></span>';
+          html += '<span class="compat-pct">' + percents[k] + '%</span>';
+          html += '</div>';
+        }
+        html += '</div>';
+
+        html += '<div class="cat-image-wrap" id="catImageWrap">';
+        html += '<div class="cat-fallback" id="catFallback">' + FALLBACK_SVG +
+                'Котик спрятался за угол, но он точно милый 🐱</div>';
+        html += '</div>';
+
+        html += '<div class="btn-row">';
+        html += '<button type="button" class="btn" id="shareBtn">Поделиться результатом</button>';
+        html += '<button type="button" class="btn secondary" id="restartBtn">Пройти ещё раз</button>';
+        html += '</div>';
+        html += '</div>';
+
+        content.innerHTML = html;
+
+        setTimeout(function () {
+          var fills = content.querySelectorAll(".compat-fill");
+          for (var i = 0; i < fills.length; i++) {
+            fills[i].style.width = fills[i].getAttribute("data-pct") + "%";
+          }
+        }, 80);
+
+        document.getElementById("restartBtn").addEventListener("click", function () {
+          playMeow();
+          clearConfetti();
+          currentQuestion = 0;
+          history = [];
+          resetScores();
+          renderQuestion();
+        });
+
+        document.getElementById("shareBtn").addEventListener("click", function () {
+          var text = "Я прошёл тест «Какой ты котик?» и мой архетип — " + result.emoji + " " +
+            result.title + ". Суперсила: " + result.superpower +
+            " " + result.compliment + " А ты какой котик?";
+          shareText(text);
+        });
+
+        loadCatImage(result.apiQuery);
+        launchPawConfetti();
+        playPurr();
+      }
+
+      function shareText(text) {
+        if (navigator.share) {
+          navigator.share({ title: "Какой ты котик?", text: text }).catch(function () {});
+          return;
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            toast("Результат скопирован 🐾");
+          }).catch(function () {
+            fallbackCopy(text);
+          });
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        try {
+          var ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          toast("Результат скопирован 🐾");
+        } catch (e) {
+          toast("Не получилось скопировать :(");
+        }
+      }
+
+      function toast(msg) {
+        var el = document.createElement("div");
+        el.textContent = msg;
+        el.style.cssText = "position:fixed;left:50%;bottom:26px;transform:translateX(-50%);" +
+          "background:rgba(74,63,58,0.9);color:#fff;padding:10px 18px;border-radius:999px;" +
+          "font-weight:700;font-size:0.9rem;z-index:200;pointer-events:none;";
+        document.body.appendChild(el);
+        setTimeout(function () {
+          el.style.transition = "opacity 0.5s";
+          el.style.opacity = "0";
+          setTimeout(function () { el.remove(); }, 520);
+        }, 1800);
+      }
+
+      function clearConfetti() {
+        var paws = document.querySelectorAll(".confetti-paw");
+        for (var i = 0; i < paws.length; i++) paws[i].remove();
+      }
+
+      function launchPawConfetti() {
+        if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        var paws = ["🐾", "🐾", "🐾", "🐈", "🐾", "🧡"];
+        for (var i = 0; i < 18; i++) {
+          (function (i) {
+            var el = document.createElement("span");
+            el.className = "confetti-paw";
+            el.textContent = paws[i % paws.length];
+            el.style.left = Math.random() * 100 + "vw";
+            el.style.animationDuration = (2.6 + Math.random() * 2) + "s";
+            el.style.animationDelay = (Math.random() * 0.7) + "s";
+            el.style.fontSize = (16 + Math.random() * 14) + "px";
+            document.body.appendChild(el);
+            setTimeout(function () { el.remove(); }, 6000);
+          })(i);
+        }
+      }
+
+      function fetchWithTimeout(url, timeout) {
+        return new Promise(function (resolve, reject) {
+          var timer = setTimeout(function () { reject(new Error("Таймаут")); }, timeout || 8000);
+          fetch(url, { mode: "cors", cache: "no-store" })
+            .then(function (res) { clearTimeout(timer); resolve(res); })
+            .catch(function (err) { clearTimeout(timer); reject(err); });
+        });
+      }
+
+      function setImage(wrap, src) {
+        var img = new Image();
+        img.alt = "Случайный милый котик";
+        img.referrerPolicy = "no-referrer";
+        img.onload = function () {
+          wrap.innerHTML = "";
+          wrap.appendChild(img);
+        };
+        img.onerror = function () {
+          // Оставляем заглушку
+        };
+        img.src = src;
+      }
+
+      function loadCatImage(query) {
+        var wrap = document.getElementById("catImageWrap");
+        if (!wrap) return;
+
+        var catUrl = "https://api.thecatapi.com/v1/images/search?limit=1&mime_types=jpg,png" +
+          (query ? "&category_ids=" + encodeURIComponent(query) : "");
+
+        fetchWithTimeout(catUrl, 7000)
+          .then(function (res) {
+            if (!res.ok) throw new Error("TheCatAPI: " + res.status);
+            return res.json();
+          })
+          .then(function (data) {
+            if (Array.isArray(data) && data[0] && data[0].url) {
+              setImage(wrap, data[0].url);
+              return true;
+            }
+            throw new Error("Нет URL от TheCatAPI");
+          })
+          .catch(function () {
+            var cataas = "https://cataas.com/cat?width=900&height=600&t=" + Date.now();
+            var probe = new Image();
+            probe.onload = function () { setImage(wrap, cataas); };
+            probe.onerror = function () {
+              // Фоллбэк-заглушка уже в DOM
+            };
+            probe.src = cataas;
+          });
+      }
+
+      function setupSoundButton() {
+        soundBtn.addEventListener("click", function () {
+          soundOn = !soundOn;
+          soundBtn.textContent = soundOn ? "🔊" : "🔇";
+          soundBtn.setAttribute("aria-label", soundOn ? "Звук включён" : "Звук выключен");
+          soundBtn.setAttribute("aria-pressed", String(soundOn));
+          if (soundOn) playMeow();
+        });
+      }
+
+      // Обработчик «Назад» навешиваем один раз
+      backBtn.addEventListener("click", goBack);
+
+      setupSoundButton();
+      setupFloaties();
+      renderIntro();
+    })();
+  </script>
+</body>
+</html>
