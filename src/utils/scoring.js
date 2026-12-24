@@ -18,6 +18,10 @@ export function applyPoints(scores, points, sign = 1) {
   return next
 }
 
+export function hasAnyScore(scores) {
+  return RESULT_ORDER.some((key) => (scores[key] || 0) > 0)
+}
+
 export function getWinner(scores) {
   let max = -Infinity
   for (const key of RESULT_ORDER) {
