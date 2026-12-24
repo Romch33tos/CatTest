@@ -36,12 +36,12 @@ export default function App() {
   const [confettiTrigger, setConfettiTrigger] = useState(0)
 
   useEffect(() => {
-    if (quiz.screen === 'result') {
+    if (quiz.screen === 'result' && !quiz.allSkipped) {
       setConfettiTrigger((n) => n + 1)
       sound.playPurr()
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [quiz.screen])
+  }, [quiz.screen, quiz.allSkipped])
 
   const handleStart = () => {
     sound.playMeow()
@@ -87,7 +87,9 @@ export default function App() {
     quiz.screen === 'intro'
       ? 'Сделано с любовью к котикам 🧡 и к тебе 🐾'
       : quiz.screen === 'result'
-      ? 'Спасибо, что прошёл тест 🧡 Ты — классный, в любом котике это видно 🐾'
+      ? quiz.allSkipped
+        ? 'Ничего страшного — попробуй ещё раз 🐾'
+        : 'Спасибо, что прошёл тест 🧡 Ты — классный, в любом котике это видно 🐾'
       : 'Отвечай спокойно и в своё удовольствие 🐾'
 
   return (
@@ -133,16 +135,46 @@ export default function App() {
             />
           )}
 
-          {quiz.screen === 'result' && (
-            <Result
-              result={quiz.result}
-              percents={quiz.percents}
-              isTie={quiz.winner.tie}
-              onRestart={handleRestart}
-              onShare={handleShare}
-              onToIntro={handleToIntro}
-            />
-          )}
+          {quiz.screen === 'result' &&
+            (quiz.allSkipped ? (
+              <div className="animate-screenIn text-center py-4">
+                <span className="block text-5xl mb-3" aria-hidden="true">
+                  🙈
+                </span>
+                <h2 className="text-2xl sm:text-3xl font-extrabold mb-2 text-ink dark:text-cream">
+                  Ты пропустил все вопросы
+                </h2>
+                <p className="text-ink/75 dark:text-cream/70 max-w-md mx-auto mb-6">
+                  Так мы не узнаем, какой ты котик. Ответь хотя бы на один
+                  вопрос — и всё получится!
+                </p>
+                <div className="flex flex-wrap gap-2.5 justify-center">
+                  <button
+                    type="button"
+                    onClick={handleRestart}
+                    className="rounded-full px-6 py-3.5 font-extrabold text-white bg-gradient-to-br from-peach-dark to-lavender-dark shadow-[0_12px_24px_rgba(167,139,250,0.26)] transition-transform duration-300 hover:-translate-y-0.5 active:scale-95"
+                  >
+                    Пройти заново
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleToIntro}
+                    className="rounded-full px-6 py-3.5 font-extrabold text-ink dark:text-cream bg-white/90 dark:bg-white/10 border-2 border-peach-dark/35 dark:border-white/15 transition-transform duration-300 hover:-translate-y-0.5 active:scale-95"
+                  >
+                    На стартовый экран
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <Result
+                result={quiz.result}
+                percents={quiz.percents}
+                isTie={quiz.winner.tie}
+                onRestart={handleRestart}
+                onShare={handleShare}
+                onToIntro={handleToIntro}
+              />
+            ))}
 
           <p className="text-center text-muted dark:text-cream/60 text-sm mt-4 leading-relaxed">
             {footerText}
