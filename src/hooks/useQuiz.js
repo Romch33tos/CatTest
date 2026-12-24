@@ -6,15 +6,16 @@ import {
   calcPercents,
   getResultByKey,
   getWinner,
+  hasAnyScore,
 } from '../utils/scoring.js'
 import { useLocalStorage } from './useLocalStorage.js'
 
 const STORAGE_KEY = 'cat-quiz:progress'
 
 const INITIAL_STATE = {
-  screen: 'intro', // 'intro' | 'question' | 'result'
+  screen: 'intro',
   currentQuestion: 0,
-  history: [], // index выбранного варианта на каждый вопрос
+  history: [],
   scores: EMPTY_SCORES,
 }
 
@@ -25,7 +26,6 @@ export function useQuiz() {
   )
 
   const [state, setState] = useState(() => {
-    // Восстанавливаемся только если сохранение валидно
     if (
       persisted &&
       typeof persisted === 'object' &&
@@ -141,6 +141,7 @@ export function useQuiz() {
   const winner = useMemo(() => getWinner(state.scores), [state.scores])
   const percents = useMemo(() => calcPercents(state.scores), [state.scores])
   const result = useMemo(() => getResultByKey(winner.key), [winner.key])
+  const allSkipped = useMemo(() => !hasAnyScore(state.scores), [state.scores])
 
   return {
     screen: state.screen,
@@ -150,6 +151,7 @@ export function useQuiz() {
     winner,
     percents,
     result,
+    allSkipped,
     totalQuestions: questions.length,
     currentQuestionData: questions[state.currentQuestion],
     start,
