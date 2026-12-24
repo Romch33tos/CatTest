@@ -59,12 +59,12 @@ export default function Result({
           return (
             <div
               key={key}
-              className="flex items-center gap-2.5 mb-2 text-sm font-bold"
+              className="flex items-center gap-2 sm:gap-2.5 mb-2 text-sm font-bold"
             >
-              <span className="w-6 text-center shrink-0" aria-hidden="true">
+              <span className="w-5 sm:w-6 text-center shrink-0" aria-hidden="true">
                 {r.emoji}
               </span>
-              <span className="w-32 sm:w-36 shrink-0 text-ink/85 dark:text-cream/85 truncate">
+              <span className="w-24 sm:w-36 shrink-0 text-ink/85 dark:text-cream/85 leading-tight break-words">
                 {r.title}
               </span>
               <span className="flex-1 min-w-0 h-2.5 rounded-full bg-lavender/55 dark:bg-white/10 overflow-hidden">
@@ -76,7 +76,7 @@ export default function Result({
                   }}
                 />
               </span>
-              <span className="w-11 text-right shrink-0 text-muted dark:text-cream/60">
+              <span className="w-9 sm:w-11 text-right shrink-0 text-muted dark:text-cream/60">
                 {pct}%
               </span>
             </div>
